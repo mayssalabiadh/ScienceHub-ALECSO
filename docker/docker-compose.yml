@@ -1,0 +1,152 @@
+services:
+
+  # ─────────────────────────────────────────────
+  # REVERSE PROXY — Nginx
+  # ─────────────────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: sciencehub-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - agents
+    networks:
+      - sciencehub-network
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # AGENTS 1-5 + Dashboard Streamlit
+  # ─────────────────────────────────────────────
+  agents:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.agents
+    container_name: sciencehub-agents
+    env_file: .env
+    environment:
+      - POSTGRES_HOST=postgres
+      - OLLAMA_HOST=http://ollama:11434
+      - STREAMLIT_SERVER_HEADLESS=true
+      - STREAMLIT_SERVER_ENABLECORS=false
+    volumes:
+      # BIND MOUNTS : tout changement dans le code
+      # est visible instantanément sans rebuild
+      - ../sciencehub_agents:/app/sciencehub_agents
+      # Volumes persistants pour les sorties
+      - agents-outputs:/app/sciencehub_agents/outputs
+      - agents-logs:/app/sciencehub_agents/logs
+    ports:
+      - "8501:8501"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    networks:
+      - sciencehub-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ─────────────────────────────────────────────
+  # COLLECTE — Cron mensuel
+  # ─────────────────────────────────────────────
+  collect:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.collect
+    container_name: sciencehub-collect
+    env_file: .env
+    environment:
+      - POSTGRES_HOST=postgres
+    volumes:
+      # BIND MOUNT : modifications collecteurs visibles sans rebuild
+      - ../sciencehub_collecte:/app/sciencehub_collecte
+      - collect-data:/app/sciencehub_collecte/data
+      - collect-logs:/app/sciencehub_collecte/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - sciencehub-network
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # BASE DE DONNÉES — PostgreSQL 15
+  # ─────────────────────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: sciencehub-postgres
+    env_file: .env
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-sciencehub_alecso}
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgresql}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Script d'initialisation de la BD
+      - ../database:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - sciencehub-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-sciencehub_alecso}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ─────────────────────────────────────────────
+  # LLM LOCAL — Ollama + Mistral 7B
+  # ─────────────────────────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: sciencehub-ollama
+    volumes:
+      - ollama-models:/root/.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - sciencehub-network
+    restart: unless-stopped
+    # Décommenter si GPU NVIDIA disponible :
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+# ─────────────────────────────────────────────
+# VOLUMES PERSISTANTS
+# ─────────────────────────────────────────────
+volumes:
+  pgdata:
+    name: sciencehub-pgdata
+  ollama-models:
+    name: sciencehub-ollama-models
+  agents-outputs:
+    name: sciencehub-agents-outputs
+  agents-logs:
+    name: sciencehub-agents-logs
+  collect-data:
+    name: sciencehub-collect-data
+  collect-logs:
+    name: sciencehub-collect-logs
+
+# ─────────────────────────────────────────────
+# RÉSEAU INTERNE
+# ─────────────────────────────────────────────
+networks:
+  sciencehub-network:
+    name: sciencehub-network
+    driver: bridge

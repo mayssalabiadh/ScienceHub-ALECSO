@@ -1,0 +1,75 @@
+# ══════════════════════════════════════════════
+# ScienceHub ALECSO — .gitignore
+# ══════════════════════════════════════════════
+
+# ── SECRETS — ne jamais commiter ─────────────
+docker/.env
+.env
+*.env
+!.env.example
+!docker/.env.example
+
+# ── Python ───────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Environnements virtuels ───────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── Outputs générés (trop lourds pour Git) ───
+sciencehub_agents/outputs/
+sciencehub_agents/logs/
+sciencehub_collecte/logs/
+
+# ── Données brutes et PDFs ───────────────────
+sciencehub_collecte/data/raw/
+sciencehub_collecte/data/pdfs/
+*.pdf
+
+# ── Modèles ML (trop lourds) ─────────────────
+*.pkl
+*.pickle
+*.bin
+*.pt
+*.pth
+*.h5
+*.onnx
+models/
+checkpoints/
+
+# ── Notebooks Jupyter ─────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ── Éditeurs et OS ───────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Docker volumes (données locales) ─────────
+pgdata/
+ollama-models/
+
+# ── Fichiers temporaires ─────────────────────
+*.log
+*.tmp
+*.temp
+tmp/
+temp/

@@ -1,0 +1,71 @@
+# ============================================================
+# ScienceHub ALECSO — Agent 2 : Configuration analytique
+# ============================================================
+
+# --- Base de données ---
+database:
+  batch_size: 1000          # articles chargés par batch
+
+# --- Statistiques ---
+stats:
+  significance_level: 0.05  # seuil p-value
+  min_group_size: 10         # taille minimale groupe pour test
+  effect_size:
+    small: 0.2
+    medium: 0.5
+    large: 0.8
+
+# --- Séries temporelles ---
+temporal:
+  start_year: 2016
+  end_year: 2025
+  min_articles_per_year: 10  # sous ce seuil → agrégation 2-3 ans
+  cv_threshold: 1.5          # CV > 1.5 → augmenter fenêtre
+
+# --- Clustering ---
+clustering:
+  k_min: 2
+  k_max: 15
+  silhouette_threshold: 0.3  # sous ce seuil → suggérer DBSCAN
+  dbscan_eps: 0.5
+  dbscan_min_samples: 5
+  tfidf_top_keywords: 10     # mots-clés par cluster
+  sbert_model: "all-MiniLM-L6-v2"
+  random_state: 42
+
+# --- Régression ---
+regression:
+  target: "citation_count"
+  features:
+    - "publication_year"
+    - "num_authors"
+    - "primary_topic"
+    - "is_arabic_focused"
+    - "flesch_reading_ease"
+  aic_improvement_threshold: 2.0  # amélioration min AIC
+
+# --- Outliers ---
+outliers:
+  cook_threshold: 4          # Cook's distance > 4/n
+  iqr_multiplier: 3.0        # IQR × 3 pour citations
+
+# --- Visualisations ---
+visualization:
+  style: "seaborn-v0_8-whitegrid"
+  palette: "husl"
+  dpi: 300
+  figsize_default: [12, 7]
+  figsize_wide: [16, 8]
+  figsize_square: [10, 10]
+  export_formats:
+    - "png"
+    - "svg"
+
+# --- Outputs ---
+outputs:
+  base_dir: "outputs/agent2"
+  data_dir: "outputs/agent2/data"
+  models_dir: "outputs/agent2/models"
+  stats_dir: "outputs/agent2/stats"
+  clusters_dir: "outputs/agent2/clusters"
+  figures_dir: "outputs/agent2/figures"

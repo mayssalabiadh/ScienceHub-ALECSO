@@ -1,0 +1,48 @@
+orchestrator:
+
+  # ------------------------------------------------------------------ #
+  #  Retry & robustesse                                                  #
+  # ------------------------------------------------------------------ #
+  max_retries: 3
+  retry_backoff: [1, 2, 4]       # secondes entre chaque tentative
+
+  # ------------------------------------------------------------------ #
+  #  Fraîcheur des sorties                                               #
+  # Si les sorties d'un agent ont moins de X heures, il est ignoré.    #
+  # ------------------------------------------------------------------ #
+  freshness_hours: 24
+
+  # ------------------------------------------------------------------ #
+  #  Commandes de lancement des agents                                   #
+  # Utilise python -m pour respecter le PYTHONPATH du projet            #
+  # ------------------------------------------------------------------ #
+  agents:
+    agent1:
+      - "python"
+      - "-m"
+      - "agents.agent1_extraction.run"
+      - "--all"
+    agent2:
+      - "python"
+      - "-m"
+      - "agents.agent2_analysis.run"
+      - "--all"
+    agent3:
+      - "python"
+      - "-m"
+      - "agents.agent3_synthesis.run"
+      - "--all"
+
+  # ------------------------------------------------------------------ #
+  #  Fichiers sentinelles (preuves qu'un agent a tourné)                #
+  # Peut être un fichier ou un dossier                                  #
+  # ------------------------------------------------------------------ #
+  outputs:
+    agent1_sentinel: "logs/agent1.log"
+    agent2_sentinel: "outputs/agent2/descriptive_stats.csv"
+    agent3_sentinel: "outputs/agent3/pdf"
+
+  # ------------------------------------------------------------------ #
+  #  Logging                                                             #
+  # ------------------------------------------------------------------ #
+  log_file: "logs/agent5.log"

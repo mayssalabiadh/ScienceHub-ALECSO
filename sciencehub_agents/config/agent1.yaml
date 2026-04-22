@@ -1,0 +1,73 @@
+
+extraction:
+  languages: ["en", "ar", "fr"]
+  models:
+    en: "en_core_web_md"
+    en_fallback: "en_core_web_sm"
+    ar: "camel"
+  ner_threshold:
+    PERSON: 0.75
+    ORG: 0.75
+    GPE: 0.70
+    PRODUCT: 0.60
+    MODEL: 0.55
+    DATASET: 0.55
+    default: 0.65
+  depth: "full"
+  pdf:
+    base_dir: "/app/sciencehub_collecte/data/pdfs"
+    ocr_enabled: true
+    ocr_max_pages: 20
+    tesseract_lang: "eng+ara"
+    min_text_length: 100
+    fallback_to_ocr_threshold: 50
+  features:
+    extract_citations: true
+    extract_code_urls: true
+    compute_text_metrics: true
+    extract_relations: true
+  entity_disambiguation:
+    enabled: true
+    similarity_threshold: 0.85
+    known_aliases:
+      "QCRI": "Qatar Computing Research Institute"
+      "UAE": "United Arab Emirates"
+      "KSA": "Kingdom of Saudi Arabia"
+      "MIT": "Massachusetts Institute of Technology"
+      "NYU": "New York University"
+topics:
+  - "General Research"
+  - "Named Entity Recognition"
+  - "Large Language Models"
+  - "Sentiment Analysis"
+  - "Machine Translation"
+  - "Question Answering"
+  - "Educational Technology"
+  - "Dialect Processing"
+  - "Speech Recognition"
+  - "Text Classification"
+  - "Information Extraction"
+  
+# SciBERT pour NER scientifique
+scibert:
+  enabled: true
+  model: "allenai/scibert_scivocab_uncased"
+  fallback: "dslim/bert-base-NER"
+  device: -1   # CPU (-1) ou GPU (0)
+
+parallelism:
+  workers: 4
+  batch_size: 100
+  pdf_timeout: 120
+
+database:
+  input_table: "articles"
+  output_entities_table: "extracted_entities"
+  output_relations_table: "extracted_relations"
+  batch_commit_size: 500
+
+logging:
+  level: "INFO"
+  log_file: "./logs/agent1.log"
+  rotation: "100 MB"
+  retention: "30 days"

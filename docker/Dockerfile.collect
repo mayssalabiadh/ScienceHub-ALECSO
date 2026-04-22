@@ -1,0 +1,36 @@
+FROM python:3.11-slim
+
+LABEL maintainer="ScienceHub ALECSO"
+LABEL description="Collecte mensuelle via APIs (OpenAlex, arXiv, ACL, ERIC, Zenodo, Semantic Scholar)"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    curl \
+    cron \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY sciencehub_collecte/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+COPY sciencehub_collecte/ ./sciencehub_collecte/
+
+RUN mkdir -p \
+    sciencehub_collecte/data/raw \
+    sciencehub_collecte/data/pdfs \
+    sciencehub_collecte/logs
+
+# Installation du cron (1er de chaque mois à 02:00)
+RUN echo "0 2 1 * * cd /app && python sciencehub_collecte/collect_monthly.py >> sciencehub_collecte/logs/cron.log 2>&1" \
+    > /etc/cron.d/sciencehub-collect && \
+    chmod 0644 /etc/cron.d/sciencehub-collect && \
+    crontab /etc/cron.d/sciencehub-collect
+
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+# Lancement cron + log en direct
+CMD ["sh", "-c", "cron -f"]

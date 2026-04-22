@@ -1,0 +1,49 @@
+# cron.yaml — Configuration du cron job mensuel ScienceHub ALECSO
+# Placer dans : sciencehub_collecte/cron.yaml
+
+# ------------------------------------------------------------------ #
+#  Schedule (informatif — la vraie planification est dans crontab)    #
+# ------------------------------------------------------------------ #
+schedule:
+  frequency: "monthly"
+  day: 1           # 1er du mois
+  hour: 2          # 2h du matin
+  # Equivalent crontab : 0 2 1 * *
+
+# ------------------------------------------------------------------ #
+#  Limites de collecte mensuelle par source                           #
+# (beaucoup plus petites que le bootstrap initial)                    #
+# ------------------------------------------------------------------ #
+collectors:
+  openalex_sciences:    200
+  arxiv:                200
+  acl_sciences:          50
+  semantic_scholar:     100
+  eric:                 200
+  openalex_education:   200
+  acl_education:         50
+  openalex_culture:     200
+  zenodo:               100
+
+# ------------------------------------------------------------------ #
+#  Étapes post-collecte                                                #
+# ------------------------------------------------------------------ #
+download_pdfs:    true    # télécharger les PDFs des nouveaux articles
+run_cleaning:     true    # lancer clean_and_verify.py
+run_enrichment:   true    # lancer enrich_data.py
+run_fix_quality: true     # lancer run_fix_quality.py     
+run_recalculate_scores: true # lancer recalculate_score.py
+
+# ------------------------------------------------------------------ #
+#  Pipeline analytique Agent 5                                         #
+# ------------------------------------------------------------------ #
+agent5_command:
+  - "python"
+  - "-m"
+  - "agents.agent5_orchestrator.run"
+  - "--force"
+
+# ------------------------------------------------------------------ #
+#  Logs                                                                #
+# ------------------------------------------------------------------ #
+log_dir: "logs"   # relatif à sciencehub_collecte/

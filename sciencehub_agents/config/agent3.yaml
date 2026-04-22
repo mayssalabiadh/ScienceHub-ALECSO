@@ -1,0 +1,24 @@
+# config/agent3.yaml — ScienceHub ALECSO Agent 3 v2
+
+inputs:
+  stats_dir:   "outputs/agent2/stats"
+  data_dir:    "outputs/agent2/data"
+  figures_dir: "outputs/agent2/figures"
+  models_dir:  "outputs/agent2/models"
+
+outputs:
+  pdf_dir:       "outputs/agent3/pdf"
+  pptx_dir:      "outputs/agent3/pptx"
+  dashboard_dir: "outputs/agent3/dashboard"
+  summaries_dir: "outputs/agent3/summaries"
+  regional_dir:  "outputs/agent3/regional"
+
+generation:
+  organization: "ALECSO"
+  report_title: "Analyse du Corpus Scientifique Arabophone"
+  default_language: "fr"
+  default_level: "technical"
+
+logging:
+  level: "INFO"
+  format: "{time:HH:mm:ss} | {level} | {name}:{function}:{line} - {message}"

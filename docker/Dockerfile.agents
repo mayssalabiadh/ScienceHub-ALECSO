@@ -1,0 +1,55 @@
+FROM python:3.11-slim
+
+LABEL maintainer="ScienceHub ALECSO"
+LABEL description="Agents NLP, Stats, Synthèse, ChatBot RAG, Orchestrateur + Dashboard Streamlit"
+
+# Dépendances système
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    libgomp1 \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender-dev \
+    libgl1 \
+    curl \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copie et installation des dépendances Python
+COPY sciencehub_agents/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Téléchargement des modèles spaCy
+RUN python -m spacy download en_core_web_sm && \
+    python -m spacy download en_core_web_md || true
+
+# Copie du code source
+COPY sciencehub_agents/ ./sciencehub_agents/
+
+# Répertoires de sortie
+RUN mkdir -p \
+    sciencehub_agents/outputs/agent1 \
+    sciencehub_agents/outputs/agent2 \
+    sciencehub_agents/outputs/agent3 \
+    sciencehub_agents/logs/pipeline_reports \
+    sciencehub_agents/logs/sessions
+
+# Variables d'environnement Streamlit
+ENV STREAMLIT_SERVER_PORT=8501
+ENV STREAMLIT_SERVER_ADDRESS=0.0.0.0
+ENV STREAMLIT_SERVER_HEADLESS=true
+ENV STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+EXPOSE 8501
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8501/_stcore/health || exit 1
+
+CMD ["python", "sciencehub_agents/start.py"]

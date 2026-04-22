@@ -1,0 +1,170 @@
+chatbot:
+
+  # ------------------------------------------------------------------ #
+  #  LLM Ollama                                                          #
+  # ------------------------------------------------------------------ #
+  llm:
+    model: "mistral:7b-instruct"
+    base_url: "http://localhost:11434"
+    temperature: 0.3
+    max_tokens: 500
+    num_ctx: 4096
+    timeout: 60
+    stream: true
+    stop_sequences:
+      - "---"
+      - "\n\nQuestion:"
+      - "\n\nQ:"
+
+  # ------------------------------------------------------------------ #
+  #  Base de données PostgreSQL                                          #
+  # ------------------------------------------------------------------ #
+  database:
+    host: "localhost"
+    port: 5432
+    dbname: "sciencehub_alecso"
+    user: "postgres"
+    password: ""          # surchargé par POSTGRES_PASSWORD dans .env
+    pool_min: 2
+    pool_max: 10
+
+  # ------------------------------------------------------------------ #
+  #  Retrieval                                                           #
+  # ------------------------------------------------------------------ #
+  retrieval:
+    top_k: 5
+    min_score: 0.01
+
+  # ------------------------------------------------------------------ #
+  #  Embeddings — Sentence-Transformers (fallback si full-text = 0)      #
+  # ------------------------------------------------------------------ #
+  embeddings:
+    enabled: true
+    model: "all-MiniLM-L6-v2"   # 80 MB, 384 dim, multilingue
+    top_k: 5                     # nombre de résultats fallback
+    min_score: 0.25              # seuil similarité cosinus (0-1)
+    cache_path: "outputs/agent4/embeddings_cache.npz"
+    # Le cache est créé automatiquement au premier appel (~2 min pour 13k articles)
+    # Il est rechargé instantanément aux appels suivants
+
+  # ------------------------------------------------------------------ #
+  #  Mémoire conversationnelle                                           #
+  # ------------------------------------------------------------------ #
+  memory:
+    history_length: 5
+
+  # ------------------------------------------------------------------ #
+  #  Langue                                                              #
+  # ------------------------------------------------------------------ #
+  language:
+    auto_detect: true
+    default: "fr"
+
+  # ------------------------------------------------------------------ #
+  #  Paths des sorties agents                                            #
+  # ------------------------------------------------------------------ #
+  outputs:
+    agent2_path: "outputs/agent2"
+    agent3_path: "outputs/agent3"
+
+  # ------------------------------------------------------------------ #
+  #  Noms des fichiers CSV de l'Agent 2                                  #
+  # ------------------------------------------------------------------ #
+  agent2_files:
+    descriptive_stats:    "descriptive_stats.csv"
+    temporal_trends:      "temporal_trends.csv"
+    comparative_analysis: "comparative_analysis.csv"
+    cluster_summaries:    "cluster_summaries.csv"
+    stats_dir:            "stats"
+
+  # ------------------------------------------------------------------ #
+  #  Keywords de déclenchement (zéro hardcode dans .py)                 #
+  # ------------------------------------------------------------------ #
+  retrieval_keywords:
+
+    trend:
+      - "tendance"
+      - "évolution"
+      - "trend"
+      - "croissance"
+      - "growth"
+      - "تطور"
+      - "اتجاه"
+      - "نمو"
+      - "2020"
+      - "2021"
+      - "2022"
+      - "2023"
+      - "2024"
+
+    compare:
+      - "arabe"
+      - "arabic"
+      - "arabophone"
+      - "international"
+      - "comparer"
+      - "compare"
+      - "vs"
+      - "versus"
+      - "مقارنة"
+      - "عربي"
+      - "différence"
+
+    cluster:
+      - "thème"
+      - "theme"
+      - "topic"
+      - "cluster"
+      - "domaine"
+      - "موضوع"
+      - "sujet"
+
+    stats:
+      - "statistique"
+      - "statistics"
+      - "test"
+      - "p-value"
+      - "significatif"
+      - "إحصاء"
+      - "significance"
+
+    entity:
+      - "institution"
+      - "organization"
+      - "organisation"
+      - "modèle"
+      - "model"
+      - "dataset"
+      - "outil"
+      - "tool"
+      - "مؤسسة"
+      - "نموذج"
+      - "أداة"
+
+    person:
+      - "auteur"
+      - "chercheur"
+      - "researcher"
+      - "scientist"
+      - "باحث"
+      - "مؤلف"
+
+    relation:
+      - "collaboration"
+      - "partenariat"
+      - "affiliation"
+      - "travail avec"
+      - "work with"
+      - "تعاون"
+      - "شراكة"
+
+  # ------------------------------------------------------------------ #
+  #  Fallback stats corpus (si PostgreSQL inaccessible)                  #
+  # ------------------------------------------------------------------ #
+  corpus_fallback:
+    total:    13816
+    arabic:   3487
+    year_min: 2016
+    year_max: 2025
+    topics:   11
+    regions:  4
