@@ -76,7 +76,7 @@ class TestArticleRetrieverInit:
         assert stats["total"]    == 13816
         assert stats["arabic"]   == 3487
         assert stats["year_min"] == 2016
-        assert stats["year_max"] == 2025
+        assert stats["year_max"] == 2026
 
 
 # ================================================================== #

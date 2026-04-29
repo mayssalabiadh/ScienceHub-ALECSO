@@ -100,7 +100,7 @@ class TestFilterExtraction:
         assert "year_to" not in filters
 
     def test_year_out_of_range_ignored(self, parser):
-        """Les années hors corpus (2016–2025) ne sont pas capturées."""
+        """Les années hors corpus (2016–2026) ne sont pas capturées."""
         filters = parser._extract_filters("publications in 2010 or 2030")
         assert "year_from" not in filters
 

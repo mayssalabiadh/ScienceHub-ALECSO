@@ -643,7 +643,7 @@ def main():
         st.stop()
 
     yr_min_db = int(meta.get("year_min") or 2016)
-    yr_max_db = int(meta.get("year_max") or 2025)
+    yr_max_db = int(meta.get("year_max") or 2026)
     total_db = int(meta.get("total") or 0)
     pillars_db = meta.get("pillars") or []
     regions_db = meta.get("regions") or []

@@ -62,7 +62,7 @@ class Visualizer:
                color=sns.color_palette("husl")[0], alpha=0.85)
         ax.set_xlabel("Année", fontsize=12)
         ax.set_ylabel("Nombre de publications", fontsize=12)
-        ax.set_title("Évolution annuelle des publications (2016–2025)",
+        ax.set_title("Évolution annuelle des publications (2016–2026)",
                      fontsize=14, fontweight="bold")
         ax.tick_params(axis="x", rotation=45)
         self._save(fig, "publications_per_year")
@@ -190,7 +190,7 @@ class Visualizer:
         axes[1,1].set_xlabel("Année")
         axes[1,1].legend()
 
-        fig.suptitle("Tendances temporelles 2016–2025",
+        fig.suptitle("Tendances temporelles 2016–2026",
                      fontsize=16, fontweight="bold")
         plt.tight_layout()
         self._save(fig, "temporal_trends_overview")

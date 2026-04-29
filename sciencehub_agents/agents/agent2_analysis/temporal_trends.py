@@ -1,6 +1,6 @@
 """
 ScienceHub ALECSO — Agent 2 : Analyse des tendances temporelles
-Séries temporelles 2016-2025, régressions, détection ruptures.
+Séries temporelles 2016-2026, régressions, détection ruptures.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from .visualizer import Visualizer
 
 class TemporalTrends:
     """
-    Analyse les tendances temporelles du corpus sur 2016-2025.
+    Analyse les tendances temporelles du corpus sur 2016-2026.
 
     Stratégie :
         1. Régression linéaire simple (tendance globale)

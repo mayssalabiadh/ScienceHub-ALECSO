@@ -124,7 +124,7 @@ class QueryParser:
         text_lower = text.lower()
         filters = {}
 
-        # Années (2016–2025)
+        # Années (2016–2026)
         years = re.findall(r'\b(201[6-9]|202[0-5])\b', text)
         if len(years) >= 2:
             filters["year_from"] = int(min(years))

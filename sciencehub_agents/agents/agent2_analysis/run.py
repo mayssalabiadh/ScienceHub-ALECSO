@@ -3,10 +3,10 @@ ScienceHub ALECSO — Agent 2 : Point d'entrée CLI
 Usage :
     python -m agents.agent2_analysis.run --all
     python -m agents.agent2_analysis.run --all --ids 1 2 3
-    python -m agents.agent2_analysis.run --all --since 2025-03-01
+    python -m agents.agent2_analysis.run --all --since 2026-03-01
     python -m agents.agent2_analysis.run --module descriptive
     python -m agents.agent2_analysis.run --module descriptive --ids 1 2 3
-    python -m agents.agent2_analysis.run --module temporal --since 2025-03-01
+    python -m agents.agent2_analysis.run --module temporal --since 2026-03-01
     python -m agents.agent2_analysis.run --module comparative
     python -m agents.agent2_analysis.run --module clustering
     python -m agents.agent2_analysis.run --module regression

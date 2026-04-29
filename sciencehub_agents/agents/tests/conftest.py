@@ -34,7 +34,7 @@ def agent4_config():
         },
         "corpus_fallback": {
             "total": 13816, "arabic": 3487,
-            "year_min": 2016, "year_max": 2025,
+            "year_min": 2016, "year_max": 2026,
             "topics": 11, "regions": 4,
         },
         "agent2_files": {

@@ -568,7 +568,7 @@ class SynthesisEngine:
         if year_min is None:
             year_min = int(meta.get("year_min", 2016))
         if year_max is None:
-            year_max = int(meta.get("year_max", 2025))
+            year_max = int(meta.get("year_max", 2026))
         
         logger.info(f"Période : {year_min}–{year_max}")
         logger.info(f"Total corpus : {meta.get('total', 0):,} articles")
@@ -671,7 +671,7 @@ class SynthesisEngine:
             if meta:
                 df = load_data_from_db(
                     year_min=int(meta.get("year_min", 2016)),
-                    year_max=int(meta.get("year_max", 2025)),
+                    year_max=int(meta.get("year_max", 2026)),
                 )
         
         module_map = {
