@@ -678,8 +678,23 @@ def main():
 
         st.markdown(f'<div class="sb-sec">⚙ {T("sec_filters",lang)}</div>', unsafe_allow_html=True)
 
-        year_range = st.slider(f"📅 {T('period',lang)}", min_value=yr_min_db, max_value=yr_max_db,
-                               value=(yr_min_db, yr_max_db), step=1, key="yr_slider")
+        if yr_min_db == yr_max_db:
+            yr_slider_min = max(yr_min_db - 1, 2016)
+            yr_slider_max = min(yr_max_db + 1, 2026)
+            yr_default_val = (yr_slider_min, yr_slider_max)
+        else:
+            yr_slider_min = yr_min_db
+            yr_slider_max = yr_max_db
+            yr_default_val = (yr_min_db, yr_max_db)
+
+        year_range = st.slider(
+            f"📅 {T('period', lang)}",
+            min_value=yr_slider_min,
+            max_value=yr_slider_max,
+            value=yr_default_val,
+            step=1,
+            key="yr_slider"
+        )
 
         pillar_disp = {T("all",lang): "all"}
         for p in pillars_db:
