@@ -6,6 +6,8 @@ Gère les paramètres globaux : chemins, base de données, logging
 import os
 from pathlib import Path
 from datetime import datetime
+from dotenv import load_dotenv
+load_dotenv()
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # CHEMINS & RÉPERTOIRES
