@@ -28,10 +28,10 @@ WORKDIR /app
 # ──────────────────────────────────────────────────────────────────────────────
 # 3. Installation dépendances Python
 # ──────────────────────────────────────────────────────────────────────────────
-COPY sciencehub_collecte/requirements.txt ./requirements_collect.txt
+COPY requirements.txt ./requirements.txt
 
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements_collect.txt && \
+    pip install --no-cache-dir -r requirements.txt && \
     # Dépendances supplémentaires (imports dans le code)
     pip install --no-cache-dir \
         python-dotenv==1.2.2 \

@@ -81,11 +81,11 @@ WORKDIR /app
 # ──────────────────────────────────────────────────────────────────────────────
 # 4. Installation dépendances Python
 # ──────────────────────────────────────────────────────────────────────────────
-COPY sciencehub_agents/requirements.txt ./requirements_agents.txt
+COPY requirements.txt ./requirements.txt
 
 # Ajouter les dépendances manquantes dans requirements
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements_agents.txt && \
+    pip install --no-cache-dir -r requirements.txt && \
     # Dépendances supplémentaires non listées dans requirements.txt
     pip install --no-cache-dir \
         pyyaml==6.0.2 \

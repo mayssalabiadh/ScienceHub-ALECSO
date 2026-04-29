@@ -644,6 +644,17 @@ def main():
 
     yr_min_db = int(meta.get("year_min") or 2016)
     yr_max_db = int(meta.get("year_max") or 2026)
+
+    # Sécurité anti crash Streamlit slider
+    if yr_min_db >= yr_max_db:
+        yr_slider_min = yr_min_db - 1
+        yr_slider_max = yr_max_db + 1
+        yr_default_val = (yr_min_db, yr_max_db)
+    else:
+        yr_slider_min = yr_min_db
+        yr_slider_max = yr_max_db
+        yr_default_val = (yr_min_db, yr_max_db)
+
     total_db = int(meta.get("total") or 0)
     pillars_db = meta.get("pillars") or []
     regions_db = meta.get("regions") or []
@@ -678,19 +689,7 @@ def main():
 
         st.markdown(f'<div class="sb-sec">⚙ {T("sec_filters",lang)}</div>', unsafe_allow_html=True)
 
-        if yr_min_db == yr_max_db:
-            yr_slider_min = max(yr_min_db - 1, 2016)
-            yr_slider_max = min(yr_max_db + 1, 2026)
-            yr_default_val = (yr_slider_min, yr_slider_max)
-        else:
-            yr_slider_min = yr_min_db
-            yr_slider_max = yr_max_db
-            yr_default_val = (yr_min_db, yr_max_db)
-
-        year_range = st.slider(
-            f"📅 {T('period', lang)}",
-            min_value=yr_slider_min,
-            max_value=yr_slider_max,
+        year_range = st.slider(f"📅 {T('period', lang)}",min_value=yr_slider_min,max_value=yr_slider_max,
             value=yr_default_val,
             step=1,
             key="yr_slider"
