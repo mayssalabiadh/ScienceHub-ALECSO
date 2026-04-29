@@ -124,6 +124,7 @@ services:
     volumes:
       # ── BIND MOUNTS (code source) ──
       - ../sciencehub_collecte:/app/sciencehub_collecte
+      - ../sciencehub_agents:/app/sciencehub_agents
       - ../database:/app/database
       # ── Volumes persistants ──
       - collect-data:/app/sciencehub_collecte/data
