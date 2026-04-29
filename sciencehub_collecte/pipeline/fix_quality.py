@@ -79,9 +79,8 @@ def apply_fixes():
     logger.info("\n6️⃣ Correction années NULL (Zenodo + autres)...")
     cur.execute(f"""
     UPDATE articles
-    SET publication_date = collected_date::date,
-        publication_year = EXTRACT(YEAR FROM collected_date)::INTEGER
-        WHERE publication_year IS NULL
+    SET publication_year = EXTRACT(YEAR FROM publication_date)::INTEGER
+    WHERE publication_year IS NULL;
     {window_filter}
     """)
     fixed_null_years = cur.rowcount
