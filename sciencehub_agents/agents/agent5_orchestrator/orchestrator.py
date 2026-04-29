@@ -6,7 +6,6 @@ Déclenché à l'ouverture du dashboard ou manuellement.
 Lance les agents 1 → 2 → 3 en séquence via subprocess,
 avec vérification des sorties, retry backoff et logging structuré.
 
-Aucune dépendance lourde (pas de Celery) — subprocess Python standard.
 """
 import os
 import sys

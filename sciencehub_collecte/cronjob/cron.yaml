@@ -1,5 +1,5 @@
 # cron.yaml — Configuration du cron job mensuel ScienceHub ALECSO
-# Placer dans : sciencehub_collecte/cron.yaml
+# Placer dans : sciencehub_collecte/cronjob/cron.yaml
 
 # ------------------------------------------------------------------ #
 #  Schedule (informatif — la vraie planification est dans crontab)    #
@@ -12,7 +12,6 @@ schedule:
 
 # ------------------------------------------------------------------ #
 #  Limites de collecte mensuelle par source                           #
-# (beaucoup plus petites que le bootstrap initial)                    #
 # ------------------------------------------------------------------ #
 collectors:
   openalex_sciences:    200
@@ -25,14 +24,17 @@ collectors:
   openalex_culture:     200
   zenodo:               100
 
+pipeline_window_hours: 3   # heures après collecte à traiter
+
 # ------------------------------------------------------------------ #
 #  Étapes post-collecte                                                #
 # ------------------------------------------------------------------ #
-download_pdfs:    true    # télécharger les PDFs des nouveaux articles
-run_cleaning:     true    # lancer clean_and_verify.py
-run_enrichment:   true    # lancer enrich_data.py
-run_fix_quality: true     # lancer run_fix_quality.py     
-run_recalculate_scores: true # lancer recalculate_score.py
+download_pdfs:          true
+pdf_monthly_limit:      100   # FIX: limite PDFs mensuelle (lu par run_pdf_download)
+run_cleaning:           true
+run_enrichment:         true
+run_fix_quality:        true
+run_recalculate_scores: true
 
 # ------------------------------------------------------------------ #
 #  Pipeline analytique Agent 5                                         #

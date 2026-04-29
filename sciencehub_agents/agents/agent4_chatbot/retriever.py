@@ -17,6 +17,16 @@ from psycopg2 import pool as pg_pool
 from typing import List, Dict, Optional
 from loguru import logger
 
+# ── Silence des warnings de compatibilité TensorFlow/PyTorch (optionnel) ──
+import warnings, logging
+os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
+os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
+warnings.filterwarnings('ignore', category=DeprecationWarning)
+warnings.filterwarnings('ignore', category=FutureWarning)
+logging.getLogger('tensorflow').setLevel(logging.ERROR)
+logging.getLogger('torch').setLevel(logging.ERROR)
+# ──────────────────────────────────────────────────────────────────────────
+
 
 # ================================================================== #
 #  Pool de connexions partagé (thread-safe)                          #
@@ -307,8 +317,9 @@ class ArticleRetriever:
 
             # ── Top-K indices triés ───────────────────────────────────
             top_idx   = candidates[np.argsort(scores[candidates])[::-1][:top_k * 3]]
-            top_ids   = [ids[i] for i in top_idx]
-            top_scores = {ids[i]: float(scores[i]) for i in top_idx}
+            # Conversion numpy → int Python pour psycopg2
+            top_ids   = [int(ids[i]) for i in top_idx]
+            top_scores = {int(ids[i]): float(scores[i]) for i in top_idx}
 
             # ── Récupération depuis PostgreSQL avec filtres ───────────
             articles = self._fetch_by_ids(top_ids, filters, top_scores, top_k)
@@ -370,7 +381,8 @@ class ArticleRetriever:
                 try:
                     data = np.load(cache_path, allow_pickle=False)
                     matrix = data["matrix"].astype(np.float32)
-                    ids    = list(data["ids"])
+                    # Conversion numpy → int Python pour psycopg2
+                    ids    = [int(i) for i in data["ids"]]
                     # Normalise si pas encore fait
                     norms  = np.linalg.norm(matrix, axis=1, keepdims=True)
                     norms[norms == 0] = 1
@@ -408,7 +420,8 @@ class ArticleRetriever:
             if not rows:
                 return None, []
 
-            ids   = [r["id"] for r in rows]
+            # Conversion numpy → int Python pour psycopg2
+            ids   = [int(r["id"]) for r in rows]
             texts = [f"{r['title']} {r['abstract'][:300]}" for r in rows]
 
             # Encode par batch de 256 (économie mémoire)
@@ -425,7 +438,7 @@ class ArticleRetriever:
                 np.savez_compressed(
                     cache_path,
                     matrix=matrix,
-                    ids=np.array(ids),
+                    ids=np.array(ids, dtype=np.int64),  # Type explicite
                 )
                 logger.info(f"[Retriever] Cache embeddings sauvegardé : {cache_path}")
             except Exception as e:
@@ -449,11 +462,15 @@ class ArticleRetriever:
         if not article_ids:
             return []
 
+        # ✅ FIX CRITIQUE : Convertir numpy.int32/int64 → int Python natif
+        # psycopg2 ne sait pas adapter les types numpy vers SQL
+        article_ids_native = [int(i) for i in article_ids]
+
         conn = self._get_conn()
         try:
             # Conditions filtres optionnels
             filter_parts: List[str] = ["id = ANY(%s)"]
-            filter_params: List     = [article_ids]
+            filter_params: List     = [article_ids_native]  # ← Utiliser la liste convertie
 
             if filters.get("pillar"):
                 filter_parts.append("pillar = %s")
@@ -488,7 +505,8 @@ class ArticleRetriever:
             results = []
             for r in rows:
                 d = dict(r)
-                d["score"] = scores.get(d["id"], 0.0)
+                # Conversion sécurisée de l'ID pour l'accès au dict scores
+                d["score"] = scores.get(int(d["id"]), 0.0)
                 d["retrieval_method"] = "embeddings"
                 results.append(d)
 

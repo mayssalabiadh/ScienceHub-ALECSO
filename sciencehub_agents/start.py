@@ -40,7 +40,7 @@ def main():
         cmd.append("true")
 
     try:
-        # ✅ Utilisation de Popen pour mieux gérer le processus
+        # Utilisation de Popen pour mieux gérer le processus
         process = subprocess.Popen(
             cmd,
             stdout=sys.stdout,

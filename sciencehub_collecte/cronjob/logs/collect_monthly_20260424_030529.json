@@ -1,0 +1,87 @@
+{
+  "openalex_sciences": {
+    "collected": 249,
+    "saved": 0,
+    "duplicates": 249,
+    "duration": 58,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "arxiv": {
+    "collected": 200,
+    "saved": 0,
+    "duplicates": 200,
+    "duration": 37,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "acl_sciences": {
+    "collected": 235,
+    "saved": 0,
+    "duplicates": 235,
+    "duration": 23,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 50
+  },
+  "semantic_scholar": {
+    "collected": 100,
+    "saved": 64,
+    "duplicates": 36,
+    "duration": 14,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 100
+  },
+  "eric": {
+    "collected": 200,
+    "saved": 0,
+    "duplicates": 200,
+    "duration": 1,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "openalex_education": {
+    "collected": 350,
+    "saved": 1,
+    "duplicates": 349,
+    "duration": 10,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "acl_education": {
+    "collected": 50,
+    "saved": 0,
+    "duplicates": 50,
+    "duration": 17,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 50
+  },
+  "openalex_culture": {
+    "collected": 248,
+    "saved": 1,
+    "duplicates": 247,
+    "duration": 76,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "zenodo": {
+    "collected": 107,
+    "saved": 0,
+    "duplicates": 107,
+    "duration": 101,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 100
+  },
+  "_total_saved": 66,
+  "_from_date": "2026-03-01",
+  "_timestamp": "2026-04-24T03:05:02.164093",
+  "_mode": "production"
+}

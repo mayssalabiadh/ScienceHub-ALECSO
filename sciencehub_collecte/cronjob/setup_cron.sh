@@ -2,9 +2,11 @@
 # setup_cron.sh — Installation du cron job mensuel (AlmaLinux 8 / RHEL-based)
 # Usage : bash setup_cron.sh [--venv /chemin/vers/venv] [--email user@alecso.org]
 
-set -e  # Arrêter en cas d'erreur
+set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# FIX: PROJECT_ROOT est le dossier parent de cronjob/ (sciencehub_collecte/)
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 LOG_DIR="$SCRIPT_DIR/logs"
 LOG_FILE="$LOG_DIR/cron_monthly.log"
 ROTATE_CONF="/etc/logrotate.d/sciencehub_collecte"
@@ -53,7 +55,7 @@ mkdir -p "$LOG_DIR"
 touch "$LOG_FILE"
 chmod 644 "$LOG_FILE"
 
-# ── Configuration logrotate (optionnel mais recommandé) ─────────────
+# ── Configuration logrotate ────────────────────────────────────────
 if [[ ! -f "$ROTATE_CONF" ]]; then
     cat > "$ROTATE_CONF" << EOF
 $LOG_FILE {
@@ -69,15 +71,15 @@ EOF
     echo "✓ Configuration logrotate créée : $ROTATE_CONF"
 fi
 
-# ── Ligne cron avec environnement complet ──────────────────────────
-# Cron exécute avec un environnement minimal → on recharge les vars utiles
+# ── Ligne cron ────────────────────────────────────────────────────
+# FIX: PYTHONPATH pointe sur PROJECT_ROOT (sciencehub_collecte/)
+# pour que les imports (config/, collectors/, pipeline/) fonctionnent
 CRON_LINE="0 2 1 * * PATH=/usr/local/bin:/usr/bin:/bin && \
-PYTHONPATH=$SCRIPT_DIR && \
+PYTHONPATH=$PROJECT_ROOT && \
 LANG=fr_FR.UTF-8 && \
 cd $SCRIPT_DIR && \
 $PYTHON collect_monthly.py >> $LOG_FILE 2>&1"
 
-# Ajouter notification email en cas d'échec (si demandé)
 if [[ -n "$NOTIFY_EMAIL" ]]; then
     CRON_LINE="$CRON_LINE || echo 'Échec collecte mensuelle' | mail -s '[ALERT] ScienceHub Collecte' $NOTIFY_EMAIL"
 fi
@@ -88,6 +90,7 @@ echo "════════════════════════�
 echo "📅 Exécution : 1er de chaque mois à 02:00"
 echo "🐍 Python    : $PYTHON"
 echo "📁 Script    : $SCRIPT_DIR/collect_monthly.py"
+echo "📁 Project   : $PROJECT_ROOT"
 echo "📝 Logs      : $LOG_FILE"
 echo "🔄 Rotation  : $ROTATE_CONF"
 [[ -n "$NOTIFY_EMAIL" ]] && echo "📧 Alertes   : $NOTIFY_EMAIL"
@@ -96,23 +99,19 @@ echo "Commande cron installée :"
 echo "$CRON_LINE"
 echo ""
 
-# ── Installation dans crontab (sans duplication) ───────────────────
-# Sauvegarde l'ancien crontab
+# ── Installation dans crontab ─────────────────────────────────────
 crontab -l 2>/dev/null > "${LOG_DIR}/crontab.backup.$(date +%Y%m%d_%H%M%S)" || true
-
-# Ajoute la nouvelle ligne en évitant les doublons
 (crontab -l 2>/dev/null | grep -v "collect_monthly.py" || true; echo "$CRON_LINE") | crontab -
 
 echo "✓ Cron job installé avec succès"
 echo ""
 
-# ── Vérification SELinux (information uniquement) ──────────────────
+# ── Vérification SELinux ──────────────────────────────────────────
 if command -v getenforce &> /dev/null; then
     SELINUX_STATUS=$(getenforce)
     echo "🔒 SELinux : $SELINUX_STATUS"
     if [[ "$SELINUX_STATUS" == "Enforcing" ]]; then
         echo "⚠️  Si le cron échoue, vérifiez les contextes SELinux :"
-        echo "   # Autoriser l'écriture dans logs/"
         echo "   sudo semanage fcontext -a -t var_log_t '$LOG_DIR(/.*)?'"
         echo "   sudo restorecon -Rv $LOG_DIR"
         echo ""
@@ -121,12 +120,12 @@ if command -v getenforce &> /dev/null; then
     fi
 fi
 
-# ── Vérification finale ────────────────────────────────────────────
+# ── Vérification finale ───────────────────────────────────────────
 echo "🔍 Vérification :"
 crontab -l | grep "collect_monthly" || echo "❌ Cron job non trouvé !"
 
 echo ""
 echo "🧪 Test manuel du script (sans cron) :"
-echo "   cd $SCRIPT_DIR && $PYTHON collect_monthly.py --dry-run --skip-pipeline"
+echo "   cd $SCRIPT_DIR && $PYTHON collect_monthly.py --dry-run"
 echo ""
 echo "✅ Installation terminée !"

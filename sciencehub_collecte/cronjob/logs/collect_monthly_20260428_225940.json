@@ -1,0 +1,99 @@
+{
+  "openalex_sciences": {
+    "collected": 247,
+    "saved": 0,
+    "duplicates": 247,
+    "duration": 95,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "arxiv": {
+    "collected": 200,
+    "saved": 0,
+    "duplicates": 200,
+    "duration": 7,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "acl_sciences": {
+    "collected": 235,
+    "saved": 0,
+    "duplicates": 235,
+    "duration": 23,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 50
+  },
+  "semantic_scholar": {
+    "collected": 100,
+    "saved": 0,
+    "duplicates": 100,
+    "duration": 9,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 100
+  },
+  "eric": {
+    "collected": 200,
+    "saved": 0,
+    "duplicates": 200,
+    "duration": 1,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "openalex_education": {
+    "collected": 350,
+    "saved": 0,
+    "duplicates": 350,
+    "duration": 10,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "acl_education": {
+    "collected": 50,
+    "saved": 0,
+    "duplicates": 50,
+    "duration": 17,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 50
+  },
+  "openalex_culture": {
+    "collected": 248,
+    "saved": 0,
+    "duplicates": 248,
+    "duration": 83,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "zenodo": {
+    "collected": 115,
+    "saved": 0,
+    "duplicates": 115,
+    "duration": 80,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 100
+  },
+  "_total_saved": 0,
+  "_fresh_ids": [],
+  "_fresh_count": 0,
+  "_from_date": "2026-03-01",
+  "_timestamp": "2026-04-28T22:59:07.016543",
+  "_mode": "production",
+  "_agents": {
+    "agent1": {
+      "status": "skipped",
+      "reason": "no_fresh_articles"
+    },
+    "agent2": {
+      "status": "skipped",
+      "reason": "no_fresh_articles"
+    }
+  }
+}

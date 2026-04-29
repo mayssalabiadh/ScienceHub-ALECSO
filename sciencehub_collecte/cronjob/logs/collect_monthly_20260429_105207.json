@@ -1,0 +1,118 @@
+{
+  "arxiv": {
+    "collected": 200,
+    "saved": 0,
+    "duplicates": 200,
+    "duration": 6,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "acl_sciences": {
+    "collected": 235,
+    "saved": 0,
+    "duplicates": 235,
+    "duration": 24,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 50
+  },
+  "semantic_scholar": {
+    "collected": 100,
+    "saved": 10,
+    "duplicates": 90,
+    "duration": 9,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 100
+  },
+  "eric": {
+    "collected": 200,
+    "saved": 0,
+    "duplicates": 200,
+    "duration": 0,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "acl_education": {
+    "collected": 50,
+    "saved": 0,
+    "duplicates": 50,
+    "duration": 18,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 50
+  },
+  "openalex_culture": {
+    "collected": 248,
+    "saved": 0,
+    "duplicates": 248,
+    "duration": 78,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "zenodo": {
+    "collected": 104,
+    "saved": 25,
+    "duplicates": 79,
+    "duration": 96,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 100
+  },
+  "_total_saved": 35,
+  "_fresh_ids": [
+    97512,
+    97513,
+    97514,
+    97518,
+    97519,
+    97520,
+    97566,
+    97568,
+    97569,
+    97570,
+    98069,
+    98070,
+    98124,
+    98125,
+    98126,
+    98127,
+    98128,
+    98129,
+    98130,
+    98131,
+    98132,
+    98133,
+    98134,
+    98135,
+    98136,
+    98137,
+    98138,
+    98139,
+    98148,
+    98149,
+    98150,
+    98151,
+    98152,
+    98153,
+    98154
+  ],
+  "_fresh_count": 35,
+  "_from_date": "2026-03-01",
+  "_timestamp": "2026-04-29T10:48:21.764249",
+  "_mode": "production",
+  "_agents": {
+    "agent1": {
+      "status": "success",
+      "duration": 29.0
+    },
+    "agent2": {
+      "status": "success",
+      "duration": 7.5
+    },
+    "article_count": 35
+  }
+}

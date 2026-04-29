@@ -7,6 +7,7 @@ Usage :
     python clean_and_verify.py --report   → génère rapport HTML de qualité
 """
 
+import os
 import re
 import sys
 import json
@@ -139,14 +140,6 @@ def normalize_date(date_val, source: str):
     """
     Normalise les dates au format YYYY-MM-DD.
     Retourne (date_str, year) ou (None, None) si impossible.
-    
-    Formats rencontrés :
-    - '2023-06-15'  → OK
-    - '2023'        → '2023-01-01'
-    - '2023-06'     → '2023-06-01'
-    - 2023 (int)    → '2023-01-01'
-    - '01/06/2023'  → '2023-06-01'
-    - ''            → (None, None)
     """
     if not date_val:
         return None, None
@@ -156,38 +149,35 @@ def normalize_date(date_val, source: str):
     # Format YYYY-MM-DD (idéal)
     if re.match(r'^\d{4}-\d{2}-\d{2}$', date_str):
         year = int(date_str[:4])
-        if 2000 <= year <= 2030:
+        if 2010 <= year <= 2026:    
             return date_str, year
+        return None, None           
 
     # Format YYYY-MM
     m = re.match(r'^(\d{4})-(\d{2})$', date_str)
     if m:
         year = int(m.group(1))
-        if 2000 <= year <= 2030:
+        if 2010 <= year <= 2026:   
             return f"{year}-{m.group(2)}-01", year
+        return None, None
 
     # Année seule (entier ou string)
     m = re.match(r'^(\d{4})$', date_str)
     if m:
         year = int(m.group(1))
-        if 2000 <= year <= 2030:
+        if 2010 <= year <= 2026:    # FIX
             return f"{year}-01-01", year
+        return None, None
 
     # Format DD/MM/YYYY ou MM/DD/YYYY
     m = re.match(r'^(\d{1,2})[/\-](\d{1,2})[/\-](\d{4})$', date_str)
     if m:
         year = int(m.group(3))
-        if 2000 <= year <= 2030:
+        if 2010 <= year <= 2026:    
             return f"{year}-01-01", year
-
-    # Extraction de l'année dans une chaîne quelconque
-    m = re.search(r'(20\d{2})', date_str)
-    if m:
-        year = int(m.group(1))
-        return f"{year}-01-01", year
+        return None, None
 
     return None, None
-
 
 def clean_keywords(keywords: str) -> str:
     """Normalise les mots-clés"""
@@ -224,25 +214,28 @@ def normalize_title_for_dedup(title: str) -> str:
 def run_cleaning(dry_run: bool = False) -> dict:
     """
     Nettoie tous les articles de la base.
-    
     dry_run=True : analyse sans modifier la base (pour preview)
     """
+    #window_hours déclaré APRÈS la docstring (était avant → syntax error)
+    window_hours = int(os.getenv("PIPELINE_WINDOW_HOURS", 0))
+
     db   = Database()
     conn = db.get_connection()
     cur  = conn.cursor()
 
-    # Ajouter colonne is_duplicate si absente
     cur.execute('''
         ALTER TABLE articles
         ADD COLUMN IF NOT EXISTS is_duplicate BOOLEAN DEFAULT FALSE;
     ''')
     conn.commit()
 
-    # Charger tous les articles
-    cur.execute('''
+    where = f"WHERE collected_date >= NOW() - INTERVAL '{window_hours} hours'" if window_hours else ""
+
+    cur.execute(f'''
         SELECT id, title, abstract, authors, keywords,
                source, publication_date, publication_year
         FROM articles
+        {where}
         ORDER BY
             CASE source
                 WHEN 'ACL'   THEN 1
@@ -298,7 +291,6 @@ def run_cleaning(dry_run: bool = False) -> dict:
             new_authors  or authors,
             new_keywords or keywords,
             new_date,
-            # new_year supprimé car publication_year est GENERATED ALWAYS
             is_dup,
             aid
         ))
@@ -609,7 +601,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         '--report', action='store_true',
-        help="Génère quality_report.json après vérification"
+        help="Génère quality_report.json après vérification (désormais automatique)"
     )
     args = parser.parse_args()
 
@@ -625,5 +617,7 @@ if __name__ == "__main__":
     verification = run_verification()
     print_verification_report(verification)
 
-    if args.report:
-        save_report_json(verification)
+    # Sauvegarde systématique du rapport JSON pour recalculate_score.py
+    report_path = "quality_report.json"
+    save_report_json(verification, report_path)
+    logger.info(f"✅ Rapport qualité disponible pour l'étape suivante : {report_path}")

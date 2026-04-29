@@ -44,21 +44,33 @@ class DescriptiveStats:
     # -----------------------------------------------
 
     def _global_stats(self, df: pd.DataFrame) -> None:
-        """Indicateurs globaux du corpus."""
+        # FIX: conversion sécurisée pour les types nullable Int64
+        def safe_int(val, default=0):
+            try:
+                return int(val) if pd.notna(val) else default
+            except (TypeError, ValueError):
+                return default
+
+        def safe_float(val, default=0.0):
+            try:
+                return round(float(val), 2) if pd.notna(val) else default
+            except (TypeError, ValueError):
+                return default
+
         stats = {
-            "total_articles"        : int(len(df)),
-            "total_arabic"          : int(df["is_arabic"].sum()),
-            "total_international"   : int((~df["is_arabic"]).sum()),
-            "pct_arabic"            : round(df["is_arabic"].mean() * 100, 1),
-            "year_min"              : int(df["publication_year"].min()),
-            "year_max"              : int(df["publication_year"].max()),
-            "unique_topics"         : int(df["primary_topic"].nunique()),
-            "unique_sources"        : int(df["source"].nunique()),
-            "citation_mean"         : round(df["citation_count"].mean(), 2),
-            "citation_median"       : round(df["citation_count"].median(), 2),
-            "citation_std"          : round(df["citation_count"].std(), 2),
-            "citation_max"          : int(df["citation_count"].max()),
-            "authors_mean"          : round(df["num_authors"].mean(), 2),
+            "total_articles":      int(len(df)),
+            "total_arabic":        int(df["is_arabic"].sum()),
+            "total_international": int((~df["is_arabic"]).sum()),
+            "pct_arabic":          safe_float(df["is_arabic"].mean() * 100),
+            "year_min":            safe_int(df["publication_year"].min(), default=None),   # FIX
+            "year_max":            safe_int(df["publication_year"].max(), default=None),   # FIX
+            "unique_topics":       int(df["primary_topic"].nunique()),
+            "unique_sources":      int(df["source"].nunique()),
+            "citation_mean":       safe_float(df["citation_count"].mean()),
+            "citation_median":     safe_float(df["citation_count"].median()),
+            "citation_std":        safe_float(df["citation_count"].std()),
+            "citation_max":        safe_int(df["citation_count"].max()),     # FIX
+            "authors_mean":        safe_float(df["num_authors"].mean()),
         }
         self.results["global"] = stats
         logger.info(f"Global : {stats['total_articles']} articles, "

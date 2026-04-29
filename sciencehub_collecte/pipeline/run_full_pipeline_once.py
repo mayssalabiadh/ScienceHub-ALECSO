@@ -55,13 +55,7 @@ def main():
 
         # 6. Recalculate scores
         run("recalculate_score.py")
-
-        # 7. Agent 5 (via module python)
-        run(
-            "-m",
-            ["agents.agent5_orchestrator.run", "--force"]
-        )
-
+        
         logger.info("=" * 60)
         logger.info("PIPELINE SUCCESS")
         logger.info("=" * 60)

@@ -1,0 +1,109 @@
+{
+  "arxiv": {
+    "collected": 200,
+    "saved": 0,
+    "duplicates": 200,
+    "duration": 6,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "acl_sciences": {
+    "collected": 235,
+    "saved": 0,
+    "duplicates": 235,
+    "duration": 24,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 50
+  },
+  "semantic_scholar": {
+    "collected": 100,
+    "saved": 2,
+    "duplicates": 98,
+    "duration": 15,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 100
+  },
+  "eric": {
+    "collected": 200,
+    "saved": 0,
+    "duplicates": 200,
+    "duration": 0,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "acl_education": {
+    "collected": 50,
+    "saved": 0,
+    "duplicates": 50,
+    "duration": 19,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 50
+  },
+  "openalex_culture": {
+    "collected": 248,
+    "saved": 0,
+    "duplicates": 248,
+    "duration": 80,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 200
+  },
+  "zenodo": {
+    "collected": 105,
+    "saved": 24,
+    "duplicates": 81,
+    "duration": 89,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 100
+  },
+  "_total_saved": 26,
+  "_fresh_ids": [
+    98653,
+    98702,
+    99206,
+    99207,
+    99208,
+    99209,
+    99210,
+    99211,
+    99231,
+    99259,
+    99260,
+    99261,
+    99262,
+    99263,
+    99264,
+    99265,
+    99266,
+    99267,
+    99268,
+    99287,
+    99288,
+    99289,
+    99290,
+    99291,
+    99292,
+    99293
+  ],
+  "_fresh_count": 26,
+  "_from_date": "2026-03-01",
+  "_timestamp": "2026-04-29T11:05:17.062869",
+  "_mode": "production",
+  "_agents": {
+    "agent1": {
+      "status": "success",
+      "duration": 27.4
+    },
+    "agent2": {
+      "status": "success",
+      "duration": 9.6
+    },
+    "article_count": 26
+  }
+}

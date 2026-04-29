@@ -1,59 +1,49 @@
-"""Collecteur Zenodo - VERSION ENRICHIE avec focus monde arabe"""
+""" Collecteur Zenodo — ScienceHub ALECSO """
 
 import requests
 import time
 import logging
 from .base_collector import BaseCollector
-from config import ZENODO_CONFIG
+from config.config_collectors import ZENODO_CONFIG
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
+MAX_PAGES_PER_QUERY = 15
+EARLY_STOP_EMPTY    = 3
+ZENODO_PER_PAGE     = 25
+
 
 class ZenodoCollector(BaseCollector):
-    """Collecteur Zenodo — culture générale + patrimoine arabe"""
 
     def __init__(self, database):
         super().__init__('Zenodo', 'culture', database)
         self.base_url = "https://zenodo.org/api/records"
-        self.per_page = 25      # Max sans authentification
-        self.timeout  = 30
+        self.timeout  = ZENODO_CONFIG.get('timeout', 30)
 
-        # Concepts généraux (existant)
-        self.general_concepts = [
-            'cultural heritage', 'linguistics', 'literature',
-            'humanities', 'anthropology', 'history',
-            'philosophy', 'Arabic language', 'Islamic studies'
-        ]
+        # queries générales tirées du config 
+        self.general_queries = ZENODO_CONFIG.get('queries', [])
 
     def collect(self, from_date, max_results=1000):
-        """
-        Collecte ENRICHIE :
-        1. Concepts culture généraux (existant)
-        2. Requêtes arabes ciblées (NOUVEAU - config arabic_queries)
-        """
-
         from_dt = datetime.strptime(from_date, "%Y-%m-%d")
 
-        # ── Étape 1 : Concepts généraux ───────────────────────────────
+        # ── Étape 1 : Queries générales ───────────────────────────────
         max_general     = max_results // 2
-        max_per_concept = max(30, max_general // len(self.general_concepts))
+        max_per_query   = max(30, max_general // len(self.general_queries)) if self.general_queries else 0
 
-        logger.info(f"Zenodo: Collecte générale ({len(self.general_concepts)} concepts)")
-
-        for concept in self.general_concepts:
+        logger.info(f"Zenodo: Collecte générale ({len(self.general_queries)} queries)")
+        for query in self.general_queries:
             if len(self.articles) >= max_results:
                 break
-            self._collect_by_query(concept, from_dt, max_per_concept)
+            self._collect_by_query(query, from_dt, max_per_query)
             time.sleep(2)
 
-        # ── Étape 2 : Requêtes arabes ciblées (NOUVEAU) ───────────────
-        arabic_queries  = ZENODO_CONFIG.get('arabic_queries', [])
-        max_arabic      = max_results // 2
-        max_per_arabic  = max(30, max_arabic // len(arabic_queries)) if arabic_queries else 0
+        # ── Étape 2 : Queries arabes ──────────────────────────────────
+        arabic_queries = ZENODO_CONFIG.get('arabic_queries', [])
+        max_arabic     = max_results // 2
+        max_per_arabic = max(30, max_arabic // len(arabic_queries)) if arabic_queries else 0
 
         logger.info(f"Zenodo: Collecte arabe ({len(arabic_queries)} requêtes)")
-
         for query in arabic_queries:
             if len(self.articles) >= max_results:
                 break
@@ -63,28 +53,22 @@ class ZenodoCollector(BaseCollector):
         logger.info(f"Zenodo: Total {len(self.articles)} articles collectés")
         return len(self.articles)
 
-    # ─────────────────────────────────────────────────────────────────
-    # COLLECTE PAR REQUÊTE (commun général + arabe)
-    # ─────────────────────────────────────────────────────────────────
-
     def _collect_by_query(self, query, from_dt, max_results):
-        """Collecte Zenodo pour une requête (générale ou arabe)"""
-        page      = 1
-        collected = 0
+        page        = 1
+        collected   = 0
+        empty_pages = 0
 
-        while collected < max_results:
+        while collected < max_results and page <= MAX_PAGES_PER_QUERY:
             try:
                 params = {
                     'q':      query,
-                    'size':   min(25, max_results - collected),
+                    'size':   min(ZENODO_PER_PAGE, max_results - collected),
                     'page':   page,
                     'sort':   'mostrecent',
                     'status': 'published'
                 }
                 response = requests.get(
-                    self.base_url,
-                    params=params,
-                    timeout=self.timeout,
+                    self.base_url, params=params, timeout=self.timeout,
                     headers={'Accept': 'application/json'}
                 )
                 response.raise_for_status()
@@ -93,30 +77,27 @@ class ZenodoCollector(BaseCollector):
                 if not hits:
                     break
 
+                new_this_page = 0
+
                 for item in hits:
                     try:
-                        metadata    = item.get('metadata', {})
+                        metadata     = item.get('metadata', {})
                         pub_date_str = metadata.get('publication_date', '')
                         if not pub_date_str:
                             continue
-
                         try:
                             pub_dt = datetime.strptime(pub_date_str[:10], "%Y-%m-%d")
                         except ValueError:
                             continue
-
                         if pub_dt < from_dt:
                             continue
 
                         creators = metadata.get('creators', [])
-                        authors  = ' | '.join([
-                            c.get('name', '') for c in creators if c.get('name')
-                        ])
-
+                        authors  = ' | '.join([c.get('name', '') for c in creators if c.get('name')])
                         links    = item.get('links', {})
                         html_url = links.get('self_html', '') or links.get('html', '')
 
-                        self.articles.append({
+                        added = self._add_article({
                             'id':        str(item.get('id', '')),
                             'title':     metadata.get('title', ''),
                             'authors':   authors,
@@ -127,26 +108,43 @@ class ZenodoCollector(BaseCollector):
                             'keywords':  f"{query} | " + ' | '.join(metadata.get('keywords', [])),
                             'citations': 0,
                         })
-                        collected += 1
+                        if added:
+                            collected     += 1
+                            new_this_page += 1
 
                     except Exception as e:
                         logger.warning(f"Zenodo parsing error: {e}")
                         continue
 
-                logger.info(f"Zenodo '{query[:40]}' page {page}: {len(hits)} résultats, {collected} collectés")
-                page += 1
+                logger.info(
+                    f"Zenodo '{query[:40]}' page {page}/{MAX_PAGES_PER_QUERY}: "
+                    f"{len(hits)} résultats, {collected} collectés"
+                )
+
+                if new_this_page == 0:
+                    empty_pages += 1
+                    if empty_pages >= EARLY_STOP_EMPTY:
+                        logger.debug(f"Zenodo '{query[:40]}': early-stop")
+                        break
+                else:
+                    empty_pages = 0
+
+                page  += 1
                 time.sleep(1)
 
             except requests.exceptions.HTTPError as e:
                 if e.response.status_code == 429:
-                    logger.warning("Zenodo rate limit, pause 60s...")
+                    logger.warning("Zenodo rate limit (429), pause 60s...")
                     time.sleep(60)
                     continue
+                elif e.response.status_code == 500:
+                    logger.error(f"Zenodo HTTP 500 pour '{query[:40]}', skip")
+                    break
                 else:
                     logger.error(f"Zenodo HTTP {e.response.status_code}: {e}")
                     break
             except Exception as e:
-                logger.error(f"Zenodo query '{query}' page {page}: {e}")
+                logger.error(f"Zenodo query '{query[:40]}' page {page}: {e}")
                 break
 
         if collected > 0:

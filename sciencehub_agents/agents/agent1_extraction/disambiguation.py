@@ -7,6 +7,7 @@ Deux niveaux :
 
 from __future__ import annotations
 from loguru import logger
+from functools import lru_cache
 
 try:
     from sentence_transformers import SentenceTransformer
@@ -51,12 +52,14 @@ class EntityDisambiguator:
         "Microsoft Research",
         "OpenAI",
         "Hugging Face",
+        "Lebanese University",    
+        "Lebanese American University", 
     ]
 
     def __init__(self, config: dict):
         dis_cfg = config.get("entity_disambiguation", {})
         self.enabled   = dis_cfg.get("enabled", True)
-        self.threshold = dis_cfg.get("similarity_threshold", 0.85)
+        self.threshold = dis_cfg.get("similarity_threshold", 0.92)
 
         # Niveau 1 : dictionnaire alias
         raw_aliases: dict = dis_cfg.get("known_aliases", {})
@@ -94,36 +97,32 @@ class EntityDisambiguator:
             logger.warning(f"Sentence-BERT échec : {e}")
             self._sbert = None
 
+
+    # Dans _sbert_normalize, wrapper la logique avec cache :
     def _sbert_normalize(self, text: str, entity_type: str) -> str:
-        """
-        Cherche l'institution canonique la plus similaire via cosine similarity.
-        Utilisé uniquement pour les entités ORG non trouvées dans le dictionnaire.
-        """
         if not self._sbert or entity_type != "ORG":
             return text
+        return self._cached_sbert(text)
 
+    @lru_cache(maxsize=2048)
+    def _cached_sbert(self, text: str) -> str:
+        """Cache LRU — évite de recalculer SBERT pour les mêmes entités."""
         try:
-            # Encoder l'entité à normaliser
             query_embedding = self._sbert.encode(
                 text,
                 normalize_embeddings=True,
                 show_progress_bar=False,
             )
-            # Calculer similarités cosine avec toutes les institutions
             similarities = np.dot(self._canon_embeddings, query_embedding)
             best_idx     = int(np.argmax(similarities))
             best_score   = float(similarities[best_idx])
 
             if best_score >= self.threshold:
                 canonical = self.CANONICAL_INSTITUTIONS[best_idx]
-                logger.debug(
-                    f"SBERT : '{text}' → '{canonical}' "
-                    f"(score={best_score:.3f})"
-                )
+                logger.debug(f"SBERT : '{text}' → '{canonical}' (score={best_score:.3f})")
                 return canonical
         except Exception as e:
             logger.warning(f"SBERT normalize error : {e}")
-
         return text
 
     def normalize(self, text: str, entity_type: str) -> str:

@@ -148,36 +148,58 @@ class ComparativeAnalysis:
     # -----------------------------------------------
 
     def _compare_citations(self, df: pd.DataFrame) -> None:
-        """Compare les citations entre arabophones et internationaux."""
         arabic = df[df["is_arabic"]]["citation_count"]
         intl   = df[~df["is_arabic"]]["citation_count"]
+
+        # FIX: si un groupe est vide, ne pas lancer le test
+        if len(arabic) == 0 or len(intl) == 0:
+            logger.warning(
+                f"Comparaison citations impossible : "
+                f"arabe={len(arabic)}, international={len(intl)} — "
+                f"sous-ensemble trop homogène"
+            )
+            self.results["citations"] = {
+                "error": "groupe_vide",
+                "n_arabic": int(len(arabic)),
+                "n_international": int(len(intl)),
+            }
+            return
+
         self.results["citations"] = self._auto_test(arabic, intl, "Citations")
         self.visualizer.plot_citation_boxplot(df)
 
+
     def _compare_authors(self, df: pd.DataFrame) -> None:
-        """Compare le nombre d'auteurs."""
         arabic = df[df["is_arabic"]]["num_authors"]
         intl   = df[~df["is_arabic"]]["num_authors"]
+
+        # FIX: même guard
+        if len(arabic) == 0 or len(intl) == 0:
+            logger.warning(f"Comparaison auteurs impossible : arabe={len(arabic)}, international={len(intl)}")
+            self.results["num_authors"] = {"error": "groupe_vide"}
+            return
+
         self.results["num_authors"] = self._auto_test(arabic, intl, "Nombre auteurs")
 
+
     def _compare_topics(self, df: pd.DataFrame) -> None:
-        """Distribution thématique monde arabe vs international."""
-        topic_comp = (
-            df.groupby(["primary_topic", "region"])["id"]
-            .count()
-            .unstack(fill_value=0)
-            .reset_index()
-        )
+        # FIX: vérifier que la table de contingence n'est pas vide
+        if df["primary_topic"].nunique() < 2 or df["region"].nunique() < 2:
+            logger.warning("Chi2 impossible : moins de 2 topics ou régions distincts")
+            self.results["topics_chi2"] = {"error": "contingence_insuffisante"}
+            return
 
-        # Test Chi2 sur la table de contingence
         contingency = pd.crosstab(df["primary_topic"], df["region"])
-        chi2, p_value, dof, _ = stats.chi2_contingency(contingency)
+        if contingency.size == 0:
+            self.results["topics_chi2"] = {"error": "table_vide"}
+            return
 
+        chi2, p_value, dof, _ = stats.chi2_contingency(contingency)
         self.results["topics_chi2"] = {
-            "test"      : "Chi-2",
-            "chi2"      : round(float(chi2), 4),
-            "p_value"   : round(float(p_value), 6),
-            "dof"       : int(dof),
+            "test":       "Chi-2",
+            "chi2":       round(float(chi2), 4),
+            "p_value":    round(float(p_value), 6),
+            "dof":        int(dof),
             "significant": bool(p_value < self.alpha),
         }
         self.visualizer.plot_topics_by_region(df)

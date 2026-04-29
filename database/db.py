@@ -1,7 +1,7 @@
 """
 ScienceHub ALECSO - Connexion PostgreSQL
 Pool de connexions partagé par tous les agents.
-✅ UTF-8 robuste avec fallback latin-1
+UTF-8 robuste avec fallback latin-1
 """
 
 import os
@@ -60,6 +60,7 @@ def get_pool() -> ThreadedConnectionPool:
             "user": os.getenv("POSTGRES_USER"),
             "password": os.getenv("POSTGRES_PASSWORD"),
             "client_encoding": "UTF8",
+            "options": "-c client_encoding=UTF8",
             "async": False,
         }
         
@@ -97,7 +98,7 @@ def get_cursor(cursor_factory=psycopg2.extras.RealDictCursor) -> Generator:
     with get_connection() as conn:
         cursor = conn.cursor(cursor_factory=cursor_factory)
         try:
-            # ✅ Forcer UTF-8 au niveau de la session SQL aussi
+            #Forcer UTF-8 au niveau de la session SQL aussi
             cursor.execute("SET CLIENT_ENCODING TO 'UTF8';")
             yield cursor
         finally:
@@ -111,7 +112,7 @@ def test_connection() -> bool:
             result = cur.fetchone()
             logger.info(f"Connexion OK — {result['total']} articles en base")
             
-            # ✅ Test de décodage sur un champ texte potentiellement problématique
+            # Test de décodage sur un champ texte potentiellement problématique
             cur.execute("SELECT title FROM articles LIMIT 1;")
             test_row = cur.fetchone()
             if test_row:

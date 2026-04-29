@@ -285,8 +285,26 @@ class NERPipeline:
                 score = float(r.get("score", 0.0))
                 if score < self._threshold(mapped):
                     continue
-                word = r.get("word", "").strip().replace("##", "").strip()
-                if len(word) < 2:
+
+                word = r.get("word", "").strip()
+                # FIX: nettoyage sub-tokens BERT plus agressif
+                word = word.replace("##", "").strip()
+                word = word.lstrip("▁").strip()  # sous-tokens SentencePiece
+
+                # FIX: rejeter fragments courts, ponctuations, chiffres seuls
+                if len(word) < 3:
+                    continue
+                if not any(c.isalpha() for c in word):  # que des chiffres/ponctuation
+                    continue
+                # FIX: rejeter mots qui commencent en minuscule (sous-tokens)
+                if word[0].islower() and mapped in ("ORG", "PERSON", "GPE"):
+                    continue
+                # FIX: blacklist de faux positifs fréquents
+                BLACKLIST = {
+                    "fig", "et al", "al", "ref", "tab", "eq",
+                    "stair", "con", "chi", "zoh", "matt", "eli"
+                }
+                if word.lower() in BLACKLIST:
                     continue
                 entities.append(EntitySpan(
                     text=word,
@@ -362,6 +380,9 @@ class NERPipeline:
     def _deduplicate(self, entities: list[EntitySpan]) -> list[EntitySpan]:
         seen: dict[tuple, EntitySpan] = {}
         for e in entities:
+            # FIX: ignorer les entités trop courtes
+            if len(e.normalized_text.strip()) < 3:
+                continue
             key = (e.normalized_text.lower(), e.entity_type, e.source_field)
             if key not in seen or e.confidence > seen[key].confidence:
                 seen[key] = e

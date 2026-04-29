@@ -3,6 +3,7 @@ Enrichissement OPTIMISÉ - Détection arabe améliorée
 Version 2.0 : Taux détection attendu ~20-25%
 """
 
+import os
 import re
 from datetime import datetime
 from database_postgresql import Database
@@ -507,6 +508,9 @@ def determine_academic_year(publication_date):
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 def enrich_all_articles():
+
+    window_hours = int(os.getenv("PIPELINE_WINDOW_HOURS", 0))
+    
     """Enrichit tous les articles (VERSION 2.0)"""
     
     db = Database()
@@ -517,11 +521,13 @@ def enrich_all_articles():
     cursor.execute('UPDATE articles SET enriched_at = NULL')
     conn.commit()
     
-    cursor.execute('''
+    where_extra = f"AND collected_date >= NOW() - INTERVAL '{window_hours} hours'" if window_hours else ""
+    cursor.execute(f'''
         SELECT id, title, authors, abstract, keywords, source, venue,
                publication_date, publication_year, citations_count
         FROM articles
         WHERE enriched_at IS NULL
+        {where_extra}
     ''')
     
     articles = cursor.fetchall()

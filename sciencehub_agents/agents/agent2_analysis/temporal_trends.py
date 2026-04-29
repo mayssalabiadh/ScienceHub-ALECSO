@@ -33,9 +33,16 @@ class TemporalTrends:
 
         # Filtrer sur la période d'étude
         start = self.cfg_temp.get("start_year", 2016)
-        end   = self.cfg_temp.get("end_year", 2025)
-        df_period = df[df["publication_year"].between(start, end)].copy()
-
+        end   = self.cfg_temp.get("end_year", 2026)
+        df_period = df[df["publication_year"].notna() &
+                       df["publication_year"].between(start, end)
+                    ].copy()
+        if df_period.empty:
+            logger.warning(
+            f"Aucun article dans la période {start}-{end} "
+            f"(années disponibles: {sorted(df['publication_year'].dropna().unique().tolist())})"
+        )
+            return pd.DataFrame()
         df_annual = self._aggregate_annual(df_period)
         self._linear_trend(df_annual)
         self._topic_trends(df_period)
@@ -88,6 +95,11 @@ class TemporalTrends:
         x = df_annual["publication_year"].values
         y = df_annual["total"].values
 
+        if len(x) < 2:
+            logger.warning(f"Régression linéaire ignorée : seulement {len(x)} point(s)")
+            self.results["linear_trend"] = {"warning": "insufficient_points", "n": int(len(x))}
+            return
+    
         slope, intercept, r_value, p_value, std_err = stats.linregress(x, y)
 
         trend = {
@@ -155,6 +167,11 @@ class TemporalTrends:
         x = df_annual["publication_year"].values
         y = df_annual["citation_mean"].values 
 
+        if len(x) < 2:
+            logger.warning(f"Régression linéaire ignorée : seulement {len(x)} point(s)")
+            self.results["linear_trend"] = {"warning": "insufficient_points", "n": int(len(x))}
+            return
+    
         slope, intercept, r_value, p_value, _ = stats.linregress(x, y)
 
         self.results["arabic_growth"] = {
@@ -177,6 +194,11 @@ class TemporalTrends:
         x = df_annual["publication_year"].values
         y = df_annual["citation_mean"].values
 
+        if len(x) < 2:
+            logger.warning(f"Régression linéaire ignorée : seulement {len(x)} point(s)")
+            self.results["linear_trend"] = {"warning": "insufficient_points", "n": int(len(x))}
+            return
+    
         slope, intercept, r_value, p_value, _ = stats.linregress(x, y)
 
         self.results["citation_trend"] = {

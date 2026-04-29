@@ -1,10 +1,10 @@
-"""Collecteur arXiv - VERSION ENRICHIE avec focus monde arabe"""
+"""Collecteur arXiv - ScienceHub ALECSO"""
 
 import arxiv
 import time
 import logging
 from .base_collector import BaseCollector
-from config import ARXIV_CONFIG
+from config.config_collectors import ARXIV_CONFIG
 
 logger = logging.getLogger(__name__)
 
@@ -16,28 +16,27 @@ class ArxivCollector(BaseCollector):
 
     def collect(self, from_date, max_results=1000):
         """
-        Collecte ENRICHIE :
-        1. Catégories générales cs.AI, cs.CL, etc. (existant)
-        2. Requêtes arabes ciblées (NOUVEAU - config arabic_queries)
+        Collecte en deux étapes :
+        1. Toutes les catégories configurées (cs.AI, cs.CL, cs.LG, cs.CV, cs.CY, cs.HC, cs.DL)
+        2. Requêtes arabes ciblées
         """
 
         # ── Étape 1 : Catégories générales ────────────────────────────
-        categories    = list(self.config['categories'].items())[:3]
-        max_general   = max_results // 2
-        max_per_cat   = max(50, max_general // len(categories))
+        categories  = list(self.config['categories'].items())
+        # FIX: max_per_category lu depuis le config
+        max_per_cat = self.config.get('max_per_category', max(50, (max_results // 2) // len(categories)) if categories else 0)
 
         logger.info(f"arXiv: Collecte générale ({len(categories)} catégories, ~{max_per_cat}/cat)")
 
-        for cat, name in categories:
+        for cat, _name in categories:
             if len(self.articles) >= max_results:
                 break
             self._collect_by_category(cat, max_per_cat)
             time.sleep(self.config['delay_seconds'])
 
-        # ── Étape 2 : Requêtes arabes ciblées (NOUVEAU) ───────────────
+        # ── Étape 2 : Requêtes arabes ciblées ─────────────────────────
         arabic_queries = self.config.get('arabic_queries', [])
-        max_arabic     = max_results // 2
-        max_per_query  = max(30, max_arabic // len(arabic_queries)) if arabic_queries else 0
+        max_per_query = self.config.get('max_per_arabic_query', max(30, (max_results // 2) // len(arabic_queries)) if arabic_queries else 0)
 
         logger.info(f"arXiv: Collecte arabe ({len(arabic_queries)} requêtes, ~{max_per_query}/query)")
 
@@ -51,7 +50,7 @@ class ArxivCollector(BaseCollector):
         return len(self.articles)
 
     # ─────────────────────────────────────────────────────────────────
-    # COLLECTE PAR CATÉGORIE (existant, inchangé)
+    # COLLECTE PAR CATÉGORIE
     # ─────────────────────────────────────────────────────────────────
 
     def _collect_by_category(self, category, max_results):
@@ -69,19 +68,19 @@ class ArxivCollector(BaseCollector):
             for result in client.results(search):
                 if collected >= max_results:
                     break
-                self.articles.append(self._parse_result(result))
-                collected += 1
+                if self._add_article(self._parse_result(result)):
+                    collected += 1
             if collected > 0:
                 logger.info(f"arXiv cat:{category}: {collected} articles")
         except Exception as e:
             logger.error(f"arXiv catégorie {category}: {e}")
 
     # ─────────────────────────────────────────────────────────────────
-    # COLLECTE PAR REQUÊTE ARABE (NOUVEAU)
+    # COLLECTE PAR REQUÊTE ARABE
     # ─────────────────────────────────────────────────────────────────
 
     def _collect_by_arabic_query(self, query, max_results):
-        """Collecte ciblée monde arabe par requête textuelle (titre + abstract)"""
+        """Collecte ciblée monde arabe — tri par pertinence"""
         try:
             client = arxiv.Client(
                 page_size=100,
@@ -90,21 +89,21 @@ class ArxivCollector(BaseCollector):
             search = arxiv.Search(
                 query=query,
                 max_results=max_results,
-                sort_by=arxiv.SortCriterion.Relevance   # Pertinence > date pour arabes
+                sort_by=arxiv.SortCriterion.Relevance
             )
             collected = 0
             for result in client.results(search):
                 if collected >= max_results:
                     break
-                self.articles.append(self._parse_result(result))
-                collected += 1
+                if self._add_article(self._parse_result(result)):
+                    collected += 1
             if collected > 0:
                 logger.info(f"arXiv arabic '{query[:50]}': {collected} articles")
         except Exception as e:
             logger.error(f"arXiv arabic query '{query[:50]}': {e}")
 
     # ─────────────────────────────────────────────────────────────────
-    # PARSING COMMUN
+    # PARSING
     # ─────────────────────────────────────────────────────────────────
 
     def _parse_result(self, result):
@@ -112,7 +111,7 @@ class ArxivCollector(BaseCollector):
             'id':        result.get_short_id(),
             'title':     result.title,
             'authors':   ' | '.join([a.name for a in result.authors[:5]]),
-            'abstract':  result.summary[:1000],
+            'abstract':  result.summary[:2000],
             'date':      result.published.strftime('%Y-%m-%d'),
             'url':       result.entry_id,
             'doi':       result.doi or '',

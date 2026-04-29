@@ -2,15 +2,23 @@
 ScienceHub ALECSO - Bootstrap Initial
 Collecte historique 2016-2026 (à lancer UNE fois)
 """
+import sys
+from pathlib import Path
+
+# Ajout du dossier parent (sciencehub_collecte) au PYTHONPATH
+current_file = Path(__file__).resolve()
+project_root = current_file.parent.parent  
+if str(project_root) not in sys.path:
+    sys.path.insert(0, str(project_root))
 
 import logging
 import logging.config
 from datetime import datetime
-from config import LOGGING_CONFIG
+from config.config_pipeline import LOGGING_CONFIG
 from database_postgresql import Database
 from collectors import (
     OpenAlexCollector, ArxivCollector, EricCollector,
-    SemanticScholarCollector, ZenodoCollector,ACLCollector
+    SemanticScholarCollector, ZenodoCollector, ACLCollector
 )
 
 logging.config.dictConfig(LOGGING_CONFIG)
@@ -36,19 +44,19 @@ def run_bootstrap():
     
     collectors_config = [
         # PILIER SCIENCES
-        (OpenAlexCollector('sciences', db), '2016-01-01', 3000),
-        (ArxivCollector(db), '2016-01-01', 2000),
-        (ACLCollector('sciences', db), '2016-01-01', 500),  
-        (SemanticScholarCollector('sciences', db), '2016-01-01', 1000),
+        (OpenAlexCollector('sciences', db), '2016-01-01', 4000),
+        (ArxivCollector(db), '2016-01-01', 3000),
+        (ACLCollector('sciences', db), '2016-01-01', 2000),  
+        (SemanticScholarCollector('sciences', db), '2016-01-01', 3000),
         
         # PILIER EDUCATION
-        (EricCollector(db), '2016-01-01', 3000),
-        (OpenAlexCollector('education', db), '2016-01-01', 2000),
-        (ACLCollector('education', db), '2016-01-01', 200),
+        (EricCollector(db), '2016-01-01', 4000),
+        (OpenAlexCollector('education', db), '2016-01-01', 3000),
+        (ACLCollector('education', db), '2016-01-01', 2000),
         
         # PILIER CULTURE
-        (OpenAlexCollector('culture', db), '2016-01-01', 2000),
-        (ZenodoCollector(db), '2016-01-01', 1000),
+        (OpenAlexCollector('culture', db), '2016-01-01', 3000),
+        (ZenodoCollector(db), '2016-01-01', 2000),
     ]
     
     results = []

@@ -10,7 +10,7 @@ Usage :
 import argparse
 import sys
 from pathlib import Path
-
+from loguru import logger
 from dotenv import load_dotenv
 from utils.logger import setup_logger
 
@@ -32,6 +32,11 @@ def main():
     # Logger
     setup_logger(log_file="logs/agent1.log", level="INFO")
 
+
+    logger.remove()
+    logger.add("logs/agent1.log", level="INFO")   # force INFO, supprime DEBUG
+    logger.add(sys.stderr,        level="WARNING") # console : warnings seulement
+
     # Test DB uniquement
     if args.test_db:
         from database.db import test_connection
@@ -39,7 +44,6 @@ def main():
 
     # Vérifier config
     if not Path(args.config).exists():
-        from loguru import logger
         logger.error(f"Config introuvable : {args.config}")
         sys.exit(1)
 
@@ -51,7 +55,6 @@ def main():
         only_unprocessed=not args.all,
     )
 
-    from loguru import logger
     logger.info(f"Rapport : {report}")
     sys.exit(0 if report["failed"] == 0 else 1)
 
