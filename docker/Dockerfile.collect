@@ -1,36 +1,116 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# Dockerfile.collect — ScienceHub ALECSO
+# Collecte mensuelle via APIs (OpenAlex, arXiv, ACL, ERIC, Zenodo, SemanticScholar)
+# ══════════════════════════════════════════════════════════════════════════════
 FROM python:3.11-slim
 
-LABEL maintainer="ScienceHub ALECSO"
-LABEL description="Collecte mensuelle via APIs (OpenAlex, arXiv, ACL, ERIC, Zenodo, Semantic Scholar)"
+LABEL maintainer="ScienceHub ALECSO <alecso@sciencehub.org>"
+LABEL description="Pipeline collecte mensuelle ScienceHub ALECSO"
+LABEL version="2.0"
 
+# ──────────────────────────────────────────────────────────────────────────────
+# 1. Dépendances système
+# ──────────────────────────────────────────────────────────────────────────────
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     libpq-dev \
     curl \
     cron \
+    procps \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
+# ──────────────────────────────────────────────────────────────────────────────
+# 2. Répertoire de travail
+# ──────────────────────────────────────────────────────────────────────────────
 WORKDIR /app
 
-COPY sciencehub_collecte/requirements.txt ./requirements.txt
+# ──────────────────────────────────────────────────────────────────────────────
+# 3. Installation dépendances Python
+# ──────────────────────────────────────────────────────────────────────────────
+COPY sciencehub_collecte/requirements.txt ./requirements_collect.txt
+
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+    pip install --no-cache-dir -r requirements_collect.txt && \
+    # Dépendances supplémentaires (imports dans le code)
+    pip install --no-cache-dir \
+        python-dotenv==1.2.2 \
+        loguru==0.7.3
 
+# ──────────────────────────────────────────────────────────────────────────────
+# 4. Copie du code source
+# ──────────────────────────────────────────────────────────────────────────────
 COPY sciencehub_collecte/ ./sciencehub_collecte/
+COPY database/             ./database/
 
+# ──────────────────────────────────────────────────────────────────────────────
+# 5. Création des répertoires nécessaires
+# ──────────────────────────────────────────────────────────────────────────────
 RUN mkdir -p \
     sciencehub_collecte/data/raw \
     sciencehub_collecte/data/pdfs \
-    sciencehub_collecte/logs
+    sciencehub_collecte/logs \
+    sciencehub_collecte/cronjob/logs
 
-# Installation du cron (1er de chaque mois à 02:00)
-RUN echo "0 2 1 * * cd /app && python sciencehub_collecte/collect_monthly.py >> sciencehub_collecte/logs/cron.log 2>&1" \
-    > /etc/cron.d/sciencehub-collect && \
+# ──────────────────────────────────────────────────────────────────────────────
+# 6. Variables d'environnement
+# ──────────────────────────────────────────────────────────────────────────────
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUTF8=1
+ENV PYTHONIOENCODING=utf-8
+
+# PYTHONPATH :
+#   /app                             → pour importer 'database'
+#   /app/sciencehub_collecte         → pour importer 'config', 'collectors', 'pipeline'
+ENV PYTHONPATH=/app:/app/sciencehub_collecte
+
+# ──────────────────────────────────────────────────────────────────────────────
+# 7. Configuration cron
+# Le script collect_monthly.py est dans sciencehub_collecte/cronjob/
+# ──────────────────────────────────────────────────────────────────────────────
+RUN echo '#!/bin/bash' > /usr/local/bin/run_collect.sh && \
+    echo 'set -e' >> /usr/local/bin/run_collect.sh && \
+    echo 'export PYTHONPATH=/app:/app/sciencehub_collecte' >> /usr/local/bin/run_collect.sh && \
+    echo 'export PYTHONUTF8=1' >> /usr/local/bin/run_collect.sh && \
+    echo 'cd /app/sciencehub_collecte/cronjob' >> /usr/local/bin/run_collect.sh && \
+    echo 'exec python collect_monthly.py "$@" >> /app/sciencehub_collecte/cronjob/logs/cron_docker.log 2>&1' >> /usr/local/bin/run_collect.sh && \
+    chmod +x /usr/local/bin/run_collect.sh
+
+# Installer le cron job (1er de chaque mois à 02h00)
+RUN echo "PYTHONPATH=/app:/app/sciencehub_collecte" > /etc/cron.d/sciencehub-collect && \
+    echo "PYTHONUTF8=1" >> /etc/cron.d/sciencehub-collect && \
+    echo "PYTHONIOENCODING=utf-8" >> /etc/cron.d/sciencehub-collect && \
+    echo "" >> /etc/cron.d/sciencehub-collect && \
+    echo "0 2 1 * * root /usr/local/bin/run_collect.sh" >> /etc/cron.d/sciencehub-collect && \
     chmod 0644 /etc/cron.d/sciencehub-collect && \
     crontab /etc/cron.d/sciencehub-collect
 
-ENV PYTHONUNBUFFERED=1
-ENV PYTHONDONTWRITEBYTECODE=1
+# ──────────────────────────────────────────────────────────────────────────────
+# 8. Script d'entrée (démarre cron + reste en vie)
+# ──────────────────────────────────────────────────────────────────────────────
+RUN echo '#!/bin/bash' > /usr/local/bin/entrypoint_collect.sh && \
+    echo 'set -e' >> /usr/local/bin/entrypoint_collect.sh && \
+    echo '' >> /usr/local/bin/entrypoint_collect.sh && \
+    echo '# Créer le fichier de log cron si absent' >> /usr/local/bin/entrypoint_collect.sh && \
+    echo 'touch /app/sciencehub_collecte/cronjob/logs/cron_docker.log' >> /usr/local/bin/entrypoint_collect.sh && \
+    echo '' >> /usr/local/bin/entrypoint_collect.sh && \
+    echo '# Démarrer le service cron en arrière-plan' >> /usr/local/bin/entrypoint_collect.sh && \
+    echo 'echo "$(date) — Démarrage du service cron ScienceHub Collecte"' >> /usr/local/bin/entrypoint_collect.sh && \
+    echo 'service cron start' >> /usr/local/bin/entrypoint_collect.sh && \
+    echo '' >> /usr/local/bin/entrypoint_collect.sh && \
+    echo '# Suivre les logs en temps réel (maintient le conteneur actif)' >> /usr/local/bin/entrypoint_collect.sh && \
+    echo 'tail -f /app/sciencehub_collecte/cronjob/logs/cron_docker.log' >> /usr/local/bin/entrypoint_collect.sh && \
+    chmod +x /usr/local/bin/entrypoint_collect.sh
 
-# Lancement cron + log en direct
-CMD ["sh", "-c", "cron -f"]
+# ──────────────────────────────────────────────────────────────────────────────
+# 9. Healthcheck (vérifie que cron tourne)
+# ──────────────────────────────────────────────────────────────────────────────
+HEALTHCHECK --interval=60s --timeout=10s --start-period=30s --retries=3 \
+    CMD pgrep cron > /dev/null || exit 1
+
+# ──────────────────────────────────────────────────────────────────────────────
+# 10. Point d'entrée
+# ──────────────────────────────────────────────────────────────────────────────
+WORKDIR /app/sciencehub_collecte
+CMD ["/usr/local/bin/entrypoint_collect.sh"]

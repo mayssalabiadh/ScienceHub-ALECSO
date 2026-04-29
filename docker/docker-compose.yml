@@ -1,40 +1,82 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# docker-compose.yml — ScienceHub ALECSO
+# ══════════════════════════════════════════════════════════════════════════════
+#
+# ARCHITECTURE :
+#   nginx      ← reverse proxy (port 80)
+#   agents     ← Streamlit dashboard + Agents 1-5 (port 8501)
+#   collect    ← Cron mensuel collecte APIs
+#   postgres   ← PostgreSQL 15 (port 5432)
+#   ollama     ← LLM local Mistral 7B (port 11434)
+#
+# DÉMARRAGE :
+#   docker compose up -d
+#   docker compose up -d --build          # rebuild après modif code
+#   docker compose logs -f agents         # logs en direct
+#
+# COLLECTE MANUELLE :
+#   docker compose exec collect python /app/sciencehub_collecte/cronjob/collect_monthly.py
+#
+# ══════════════════════════════════════════════════════════════════════════════
+
 services:
 
-  # ─────────────────────────────────────────────
+  # ──────────────────────────────────────────────────────────────────
   # REVERSE PROXY — Nginx
-  # ─────────────────────────────────────────────
+  # ──────────────────────────────────────────────────────────────────
   nginx:
-    image: nginx:alpine
+    image: nginx:1.25-alpine
     container_name: sciencehub-nginx
     ports:
       - "80:80"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
-      - agents
+      agents:
+        condition: service_healthy
     networks:
       - sciencehub-network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
-  # ─────────────────────────────────────────────
+  # ──────────────────────────────────────────────────────────────────
   # AGENTS 1-5 + Dashboard Streamlit
-  # ─────────────────────────────────────────────
+  # ──────────────────────────────────────────────────────────────────
   agents:
     build:
       context: ..
       dockerfile: docker/Dockerfile.agents
     container_name: sciencehub-agents
-    env_file: .env
+    env_file:
+      - .env
     environment:
+      # Base de données (surcharge .env pour pointer le service Docker)
       - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      # Ollama LLM local
       - OLLAMA_HOST=http://ollama:11434
+      # Streamlit
       - STREAMLIT_SERVER_HEADLESS=true
       - STREAMLIT_SERVER_ENABLECORS=false
+      - STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION=false
+      # Python
+      - PYTHONPATH=/app:/app/sciencehub_agents
+      - PYTHONUTF8=1
+      - PYTHONIOENCODING=utf-8
+      # TF silencieux
+      - TF_ENABLE_ONEDNN_OPTS=0
+      - TF_CPP_MIN_LOG_LEVEL=3
     volumes:
-      # BIND MOUNTS : tout changement dans le code
-      # est visible instantanément sans rebuild
+      # ── BIND MOUNTS (code source — rechargement sans rebuild) ──
       - ../sciencehub_agents:/app/sciencehub_agents
-      # Volumes persistants pour les sorties
+      - ../database:/app/database
+      # ── PDFs collectés (partagé avec le service collect) ──
+      - collect-pdfs:/app/sciencehub_collecte/data/pdfs:ro
+      # ── Volumes persistants (outputs, logs) ──
       - agents-outputs:/app/sciencehub_agents/outputs
       - agents-logs:/app/sciencehub_agents/logs
     ports:
@@ -52,23 +94,40 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
-      start_period: 60s
+      start_period: 90s
+    # Ressources recommandées (ajuster selon le serveur)
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 8G
+    #     reservations:
+    #       memory: 4G
 
-  # ─────────────────────────────────────────────
+  # ──────────────────────────────────────────────────────────────────
   # COLLECTE — Cron mensuel
-  # ─────────────────────────────────────────────
+  # ──────────────────────────────────────────────────────────────────
   collect:
     build:
       context: ..
       dockerfile: docker/Dockerfile.collect
     container_name: sciencehub-collect
-    env_file: .env
+    env_file:
+      - .env
     environment:
+      # Base de données
       - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      # Python
+      - PYTHONPATH=/app:/app/sciencehub_collecte
+      - PYTHONUTF8=1
+      - PYTHONIOENCODING=utf-8
     volumes:
-      # BIND MOUNT : modifications collecteurs visibles sans rebuild
+      # ── BIND MOUNTS (code source) ──
       - ../sciencehub_collecte:/app/sciencehub_collecte
+      - ../database:/app/database
+      # ── Volumes persistants ──
       - collect-data:/app/sciencehub_collecte/data
+      - collect-pdfs:/app/sciencehub_collecte/data/pdfs
       - collect-logs:/app/sciencehub_collecte/logs
     depends_on:
       postgres:
@@ -76,22 +135,32 @@ services:
     networks:
       - sciencehub-network
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pgrep", "cron"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
-  # ─────────────────────────────────────────────
+  # ──────────────────────────────────────────────────────────────────
   # BASE DE DONNÉES — PostgreSQL 15
-  # ─────────────────────────────────────────────
+  # ──────────────────────────────────────────────────────────────────
   postgres:
     image: postgres:15-alpine
     container_name: sciencehub-postgres
-    env_file: .env
+    env_file:
+      - .env
     environment:
       - POSTGRES_DB=${POSTGRES_DB:-sciencehub_alecso}
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgresql}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      # Encodage UTF-8 pour l'arabe
+      - POSTGRES_INITDB_ARGS=--encoding=UTF8 --locale=C
     volumes:
+      # Données persistantes
       - pgdata:/var/lib/postgresql/data
-      # Script d'initialisation de la BD
-      - ../database:/docker-entrypoint-initdb.d
+      # Scripts d'initialisation (exécutés dans l'ordre alphabétique)
+      - ../database:/docker-entrypoint-initdb.d:ro
     ports:
       - "5432:5432"
     networks:
@@ -103,10 +172,20 @@ services:
       timeout: 5s
       retries: 5
       start_period: 20s
+    # Tuning PostgreSQL pour le projet
+    command: >
+      postgres
+      -c shared_buffers=256MB
+      -c work_mem=16MB
+      -c maintenance_work_mem=128MB
+      -c effective_cache_size=1GB
+      -c max_connections=50
+      -c wal_level=minimal
+      -c synchronous_commit=off
 
-  # ─────────────────────────────────────────────
+  # ──────────────────────────────────────────────────────────────────
   # LLM LOCAL — Ollama + Mistral 7B
-  # ─────────────────────────────────────────────
+  # ──────────────────────────────────────────────────────────────────
   ollama:
     image: ollama/ollama:latest
     container_name: sciencehub-ollama
@@ -117,35 +196,53 @@ services:
     networks:
       - sciencehub-network
     restart: unless-stopped
+    # Pour télécharger le modèle Mistral au premier démarrage :
+    # docker compose exec ollama ollama pull mistral:7b-instruct
+    #
     # Décommenter si GPU NVIDIA disponible :
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
 
-# ─────────────────────────────────────────────
+# ══════════════════════════════════════════════════════════════════════════════
 # VOLUMES PERSISTANTS
-# ─────────────────────────────────────────────
+# ══════════════════════════════════════════════════════════════════════════════
 volumes:
+  # PostgreSQL — données de la base
   pgdata:
     name: sciencehub-pgdata
+
+  # Ollama — modèles LLM téléchargés
   ollama-models:
     name: sciencehub-ollama-models
+
+  # Agents — sorties générées (rapports, figures, PPTX, PDF)
   agents-outputs:
     name: sciencehub-agents-outputs
+
+  # Agents — logs
   agents-logs:
     name: sciencehub-agents-logs
+
+  # Collecte — données brutes (JSON, CSV)
   collect-data:
     name: sciencehub-collect-data
+
+  # Collecte — PDFs téléchargés (partagé en lecture avec agents)
+  collect-pdfs:
+    name: sciencehub-collect-pdfs
+
+  # Collecte — logs du cron
   collect-logs:
     name: sciencehub-collect-logs
 
-# ─────────────────────────────────────────────
+# ══════════════════════════════════════════════════════════════════════════════
 # RÉSEAU INTERNE
-# ─────────────────────────────────────────────
+# ══════════════════════════════════════════════════════════════════════════════
 networks:
   sciencehub-network:
     name: sciencehub-network
