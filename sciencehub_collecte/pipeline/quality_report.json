@@ -1,235 +1,186 @@
 {
-  "total": 19762,
+  "total": 1699,
   "completeness": {
     "title": {
-      "count": 19762,
+      "count": 1699,
       "pct": 100.0
     },
     "abstract": {
-      "count": 15029,
-      "pct": 76.0
+      "count": 1297,
+      "pct": 76.3
     },
     "authors": {
-      "count": 17135,
-      "pct": 86.7
+      "count": 1406,
+      "pct": 82.8
     },
     "keywords": {
-      "count": 19760,
+      "count": 1699,
       "pct": 100.0
     },
     "publication_year": {
-      "count": 19746,
-      "pct": 99.9
+      "count": 0,
+      "pct": 0.0
     },
     "doi": {
-      "count": 10403,
-      "pct": 52.6
+      "count": 896,
+      "pct": 52.7
     },
     "pdf_downloaded": {
-      "count": 4400,
-      "pct": 22.3
+      "count": 200,
+      "pct": 11.8
     },
     "is_arabic_focused": {
-      "count": 19762,
+      "count": 1699,
       "pct": 100.0
     },
     "primary_topic": {
-      "count": 19746,
-      "pct": 99.9
+      "count": 1624,
+      "pct": 95.6
     },
     "country_affiliations": {
-      "count": 19746,
-      "pct": 99.9
+      "count": 1624,
+      "pct": 95.6
     },
     "region": {
-      "count": 19746,
-      "pct": 99.9
+      "count": 1624,
+      "pct": 95.6
     }
   },
-  "duplicates": 6,
-  "duplicate_title_groups": 30,
+  "duplicates": 14,
+  "duplicate_title_groups": 14,
   "by_source": [
     {
       "source": "OpenAlex",
-      "total": 8738,
-      "with_abstract": 6627,
-      "valid_year": 8738,
+      "total": 746,
+      "with_abstract": 652,
+      "valid_year": 0,
+      "duplicates": 11
+    },
+    {
+      "source": "ACL",
+      "total": 285,
+      "with_abstract": 0,
+      "valid_year": 0,
       "duplicates": 0
     },
     {
       "source": "ERIC",
-      "total": 4047,
-      "with_abstract": 3972,
-      "valid_year": 3518,
-      "duplicates": 0
-    },
-    {
-      "source": "ACL",
-      "total": 2307,
-      "with_abstract": 0,
-      "valid_year": 2307,
+      "total": 200,
+      "with_abstract": 200,
+      "valid_year": 0,
       "duplicates": 0
     },
     {
       "source": "arXiv",
-      "total": 2098,
-      "with_abstract": 2098,
-      "valid_year": 2066,
-      "duplicates": 6
+      "total": 200,
+      "with_abstract": 200,
+      "valid_year": 0,
+      "duplicates": 0
     },
     {
       "source": "Zenodo",
-      "total": 1827,
-      "with_abstract": 1728,
-      "valid_year": 1819,
-      "duplicates": 0
+      "total": 150,
+      "with_abstract": 147,
+      "valid_year": 0,
+      "duplicates": 1
     },
     {
       "source": "SemanticScholar",
-      "total": 745,
-      "with_abstract": 604,
-      "valid_year": 737,
-      "duplicates": 0
+      "total": 118,
+      "with_abstract": 98,
+      "valid_year": 0,
+      "duplicates": 2
     }
   ],
-  "invalid_years": 16,
+  "invalid_years": 1699,
   "short_abstracts_by_source": [
     {
       "source": "ACL",
-      "count": 2307
+      "count": 285
     },
     {
       "source": "OpenAlex",
-      "count": 2111
+      "count": 93
     },
     {
       "source": "SemanticScholar",
-      "count": 141
+      "count": 20
     },
     {
       "source": "Zenodo",
-      "count": 98
-    },
-    {
-      "source": "ERIC",
-      "count": 75
+      "count": 3
     }
   ],
   "arabic_focus": {
-    "arabic": 4932,
-    "other": 14830,
+    "arabic": 334,
+    "other": 1365,
     "unknown": 0
   },
   "regions": [
     {
       "region": "International",
-      "count": 14216
+      "count": 1131
     },
     {
       "region": "Maghreb",
-      "count": 3975
+      "count": 349
     },
     {
       "region": "Levant",
-      "count": 944
+      "count": 97
     },
     {
       "region": "Gulf",
-      "count": 499
+      "count": 40
     },
     {
       "region": "Mashreq",
-      "count": 112
+      "count": 7
     }
   ],
   "top_topics": [
     {
       "topic": "General Research",
-      "count": 10325
-    },
-    {
-      "topic": "Named Entity Recognition",
-      "count": 4227
-    },
-    {
-      "topic": "Large Language Models",
-      "count": 2651
-    },
-    {
-      "topic": "Sentiment Analysis",
-      "count": 732
-    },
-    {
-      "topic": "Machine Translation",
-      "count": 674
-    },
-    {
-      "topic": "Question Answering",
-      "count": 308
-    },
-    {
-      "topic": "Dialect Processing",
-      "count": 269
-    },
-    {
-      "topic": "Speech Recognition",
-      "count": 190
-    },
-    {
-      "topic": "Educational Technology",
-      "count": 187
-    },
-    {
-      "topic": "Text Classification",
-      "count": 147
-    }
-  ],
-  "yearly": [
-    {
-      "year": 2016,
-      "count": 1181
-    },
-    {
-      "year": 2017,
-      "count": 1280
-    },
-    {
-      "year": 2018,
-      "count": 1171
-    },
-    {
-      "year": 2019,
-      "count": 1132
-    },
-    {
-      "year": 2020,
-      "count": 3888
-    },
-    {
-      "year": 2021,
-      "count": 2165
-    },
-    {
-      "year": 2022,
-      "count": 1001
-    },
-    {
-      "year": 2023,
-      "count": 1156
-    },
-    {
-      "year": 2024,
-      "count": 1069
-    },
-    {
-      "year": 2026,
       "count": 895
     },
     {
-      "year": 2026,
-      "count": 4247
+      "topic": "Named Entity Recognition",
+      "count": 363
+    },
+    {
+      "topic": "Large Language Models",
+      "count": 239
+    },
+    {
+      "topic": "Machine Translation",
+      "count": 36
+    },
+    {
+      "topic": "Dialect Processing",
+      "count": 36
+    },
+    {
+      "topic": "Sentiment Analysis",
+      "count": 35
+    },
+    {
+      "topic": "Question Answering",
+      "count": 9
+    },
+    {
+      "topic": "Speech Recognition",
+      "count": 6
+    },
+    {
+      "topic": "Educational Technology",
+      "count": 3
+    },
+    {
+      "topic": "Text Classification",
+      "count": 2
     }
   ],
-  "quality_score": 55.1,
-  "generated_at": "2026-04-29T11:13:34.026658"
+  "yearly": [],
+  "quality_score": 44.8,
+  "generated_at": "2026-04-30T13:55:26.308435"
 }
