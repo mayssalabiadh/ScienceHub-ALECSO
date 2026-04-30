@@ -87,6 +87,18 @@ def apply_fixes():
     logger.info(f"   ✅ {fixed_null_years} années NULL corrigées (→ date de collecte)")
     conn.commit()
 
+    logger.info("\n7️⃣ Correction dates futures (toutes sources)...")
+    cur.execute(f"""
+        UPDATE articles
+        SET publication_date = NOW(),
+            publication_year = EXTRACT(YEAR FROM NOW())::INTEGER
+        WHERE publication_date > NOW()
+        {window_filter}
+    """)
+    fixed_future = cur.rowcount
+    logger.info(f"   ✅ {fixed_future} dates futures corrigées")
+    conn.commit()
+
     conn.close()
 
     logger.info("\n" + "="*80)

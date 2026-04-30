@@ -474,6 +474,7 @@ def main():
     run_recalculate_scores(cfg, window_hours)
 
     # ── 7. Agents IA sur les IDs frais ────────────────────────────────
+    
     if not args.skip_agents:
         fresh_ids = rapport.get("_fresh_ids", [])
         logger.info(f"📋 {len(fresh_ids)} article(s) frais à transmettre aux agents")

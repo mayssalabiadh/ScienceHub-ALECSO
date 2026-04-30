@@ -5,7 +5,7 @@ import time
 import logging
 from .base_collector import BaseCollector
 from config.config_collectors import ZENODO_CONFIG
-from datetime import datetime
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -86,9 +86,18 @@ class ZenodoCollector(BaseCollector):
                         if not pub_date_str:
                             continue
                         try:
-                            pub_dt = datetime.strptime(pub_date_str[:10], "%Y-%m-%d")
+                            pub_dt = datetime.strptime(pub_date_str[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+                            now = datetime.now(timezone.utc)
+                            # anti futur strict
+                            if pub_dt > now:
+                                logger.warning(f"[ZENODO] Future date ignorée: {pub_date_str}")
+                                continue
                         except ValueError:
                             continue
+
+                        # aussi rendre from_dt comparable
+                        from_dt = from_dt.replace(tzinfo=timezone.utc)
+
                         if pub_dt < from_dt:
                             continue
 
