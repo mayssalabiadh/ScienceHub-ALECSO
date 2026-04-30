@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 def apply_fixes():
     window_hours = int(os.getenv("PIPELINE_WINDOW_HOURS", 0))  
-    window_filter = f"AND collected_date >= NOW() - INTERVAL '{window_hours} hours'" if window_hours else ""
+    window_filter = f" AND collected_date >= NOW() - INTERVAL '{window_hours} hours'" if window_hours else ""
 
     db = Database()
     conn = db.get_connection()
@@ -80,7 +80,7 @@ def apply_fixes():
     cur.execute(f"""
     UPDATE articles
     SET publication_year = EXTRACT(YEAR FROM publication_date)::INTEGER
-    WHERE publication_year IS NULL;
+    WHERE publication_year IS NULL
     {window_filter}
     """)
     fixed_null_years = cur.rowcount

@@ -263,6 +263,7 @@ def run_agents(fresh_ids: list[int], cfg: dict) -> dict:
         ids_args = ["--ids"] + ids_as_str
 
     try:
+        # ── Agent 1 ────────────────────────────────
         if agents_cfg.get("run_agent1", True):
             rapport["agent1"] = _run_agent_subprocess(
                 module     = "agents.agent1_extraction.run",
@@ -273,7 +274,7 @@ def run_agents(fresh_ids: list[int], cfg: dict) -> dict:
         else:
             logger.info("⏭️  Agent 1 désactivé dans cron.yaml (agents.run_agent1: false)")
             rapport["agent1"] = {"status": "skipped", "reason": "disabled_in_config"}
-
+        # ── Agent 2 ────────────────────────────────
         if agents_cfg.get("run_agent2", True):
             rapport["agent2"] = _run_agent_subprocess(
                 module     = "agents.agent2_analysis.run",
@@ -284,7 +285,18 @@ def run_agents(fresh_ids: list[int], cfg: dict) -> dict:
         else:
             logger.info("⏭️  Agent 2 désactivé dans cron.yaml (agents.run_agent2: false)")
             rapport["agent2"] = {"status": "skipped", "reason": "disabled_in_config"}
-
+        # ── Agent 5 — Orchestrator (vérification globale) ────────────────
+        if agents_cfg.get("run_agent5", True):
+            rapport["agent5"] = _run_agent_subprocess(
+                module     = "agents.agent5_orchestrator.run",
+                extra_args = ["--status"],
+                label      = "Agent 5 — Orchestrator (status check)",
+                timeout    = agents_cfg.get("agent5_timeout", 300),
+            )
+        else:
+            logger.info("⏭️  Agent 5 désactivé dans cron.yaml (agents.run_agent5: false)")
+            rapport["agent5"] = {"status": "skipped", "reason": "disabled_in_config"}
+            
     finally:
         if ids_file and ids_file.exists():
             ids_file.unlink()
@@ -447,7 +459,7 @@ def main():
         return
 
     # ── 2. PDFs ───────────────────────────────────────────────────────
-    run_pdf_download(cfg)
+    # run_pdf_download(cfg)
 
     # ── 3. Nettoyage ──────────────────────────────────────────────────
     run_cleaning(cfg, window_hours)
@@ -477,6 +489,7 @@ def main():
     fresh_ct = rapport.get("_fresh_count", 0)
     a1       = rapport.get("_agents", {}).get("agent1", {}).get("status", "—")
     a2       = rapport.get("_agents", {}).get("agent2", {}).get("status", "—")
+    a5 = rapport.get("_agents", {}).get("agent5", {}).get("status", "—")
 
     logger.info("=" * 65)
     logger.info("🎉 CYCLE MENSUEL TERMINÉ")
@@ -484,6 +497,7 @@ def main():
     logger.info(f"   🆔 {fresh_ct} IDs frais transmis aux agents")
     logger.info(f"   🤖 Agent 1 : {a1}")
     logger.info(f"   🤖 Agent 2 : {a2}")
+    logger.info(f"   🤖 Agent 5 : {a5}")
     logger.info(f"   📄 Rapport : {report_path}")
     logger.info("=" * 65)
 

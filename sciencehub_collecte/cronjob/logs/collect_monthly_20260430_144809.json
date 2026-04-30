@@ -1,0 +1,27 @@
+{
+  "acl_education": {
+    "collected": 50,
+    "saved": 0,
+    "duplicates": 50,
+    "duration": 19,
+    "status": "success",
+    "from_date": "2026-03-01",
+    "max_limit": 50
+  },
+  "_total_saved": 0,
+  "_fresh_ids": [],
+  "_fresh_count": 0,
+  "_from_date": "2026-03-01",
+  "_timestamp": "2026-04-30T14:48:06.528209",
+  "_mode": "production",
+  "_agents": {
+    "agent1": {
+      "status": "skipped",
+      "reason": "no_fresh_articles"
+    },
+    "agent2": {
+      "status": "skipped",
+      "reason": "no_fresh_articles"
+    }
+  }
+}

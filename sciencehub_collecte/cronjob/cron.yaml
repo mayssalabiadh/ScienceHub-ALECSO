@@ -37,14 +37,16 @@ run_fix_quality:        true
 run_recalculate_scores: true
 
 # ------------------------------------------------------------------ #
-#  Pipeline analytique Agent 5                                         #
+#  Agents                                                            #
 # ------------------------------------------------------------------ #
-agent5_command:
-  - "python"
-  - "-m"
-  - "agents.agent5_orchestrator.run"
-  - "--force"
+agents:
+  run_agent1: true
+  run_agent2: true
+  run_agent5: true
 
+  agent1_timeout: 3600
+  agent2_timeout: 7200
+  agent5_timeout: 300
 # ------------------------------------------------------------------ #
 #  Logs                                                                #
 # ------------------------------------------------------------------ #
