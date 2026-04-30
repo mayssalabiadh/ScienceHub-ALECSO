@@ -1,0 +1,75 @@
+{
+  "arxiv": {
+    "collected": 200,
+    "saved": 0,
+    "duplicates": 200,
+    "duration": 6,
+    "status": "success",
+    "from_date": "2026-04-01",
+    "max_limit": 200
+  },
+  "acl_sciences": {
+    "collected": 235,
+    "saved": 0,
+    "duplicates": 235,
+    "duration": 23,
+    "status": "success",
+    "from_date": "2026-04-01",
+    "max_limit": 50
+  },
+  "semantic_scholar": {
+    "collected": 100,
+    "saved": 6,
+    "duplicates": 94,
+    "duration": 9,
+    "status": "success",
+    "from_date": "2026-04-01",
+    "max_limit": 100
+  },
+  "eric": {
+    "collected": 200,
+    "saved": 0,
+    "duplicates": 200,
+    "duration": 2,
+    "status": "success",
+    "from_date": "2026-04-01",
+    "max_limit": 200
+  },
+  "acl_education": {
+    "collected": 50,
+    "saved": 0,
+    "duplicates": 50,
+    "duration": 17,
+    "status": "success",
+    "from_date": "2026-04-01",
+    "max_limit": 50
+  },
+  "_total_saved": 6,
+  "_fresh_ids": [
+    103846,
+    103849,
+    103852,
+    103887,
+    103897,
+    103899
+  ],
+  "_fresh_count": 6,
+  "_from_date": "2026-04-01",
+  "_timestamp": "2026-05-01T00:02:31.059652",
+  "_mode": "production",
+  "_agents": {
+    "agent1": {
+      "status": "success",
+      "duration": 46.8
+    },
+    "agent2": {
+      "status": "success",
+      "duration": 15.4
+    },
+    "agent5": {
+      "status": "success",
+      "duration": 0.6
+    },
+    "article_count": 6
+  }
+}

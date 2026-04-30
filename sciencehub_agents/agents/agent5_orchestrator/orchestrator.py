@@ -82,7 +82,7 @@ class Orchestrator:
         outputs_cfg = cfg.get("outputs", {})
         self._sentinels: Dict[str, str] = {
             "agent1": outputs_cfg.get("agent1_sentinel", "logs/agent1.log"),
-            "agent2": outputs_cfg.get("agent2_sentinel", "outputs/agent2/descriptive_stats.csv"),
+            "agent2": outputs_cfg.get("agent2_sentinel", "outputs/agent2/data/descriptive_stats.csv"),
             "agent3": outputs_cfg.get("agent3_sentinel", "outputs/agent3/pdf"),
         }
 
@@ -205,6 +205,7 @@ class Orchestrator:
                     errors="replace",
                     cwd=self._project_root(),
                     env=env,
+                    timeout=3600,
                 )
 
                 duration = round(time.time() - t0, 1)
@@ -298,7 +299,7 @@ class Orchestrator:
                 password=os.getenv("POSTGRES_PASSWORD"),
             )
             with conn.cursor() as cur:
-                cur.execute("SELECT COUNT(*) FROM extracted_entities")
+                cur.execute("""SELECT COUNT(*) FROM extracted_entities WHERE created_at >= NOW() - INTERVAL %s """, (f"{self.freshness_hours} hours",))
                 count = cur.fetchone()[0]
             conn.close()
             if count > 0:

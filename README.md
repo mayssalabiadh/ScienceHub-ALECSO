@@ -143,12 +143,12 @@ print('✅ Base de données initialisée')
 "
 6️⃣ Lancer la collecte historique (bootstrap) — UNE FOIS
 cd sciencehub_collecte\pipeline
-python bootstrap.py
+python run_full_pipeline_once.py
 
 ⏱️ Durée estimée : 1-2 heures
 📊 Résultat attendu : 15 000–25 000 articles collectés
 
-⚠️ Ne lance bootstrap.py qu'une seule fois !
+⚠️ Ne lance run_full_pipeline_once qu'une seule fois !
 Pour les mises à jour mensuelles, utilise collect_monthly.py.
 
 🔄 Collecte mensuelle incrémentale
