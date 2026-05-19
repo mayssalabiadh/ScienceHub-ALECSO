@@ -69,7 +69,8 @@ from agents.agent3_synthesis.pdf_generator import PDFGenerator
 from agents.agent3_synthesis.pptx_generator import PPTXGenerator
 from agents.agent3_synthesis.translator import T, translate_label, auto_translate
 from agents.agent3_synthesis.executive_summary import generate_insights_templates
-from agents.agent3_synthesis.synthesis_engine import load_data_from_db, load_metadata
+from agents.agent3_synthesis.synthesis_engine import SynthesisEngine, load_data_from_db, load_metadata
+from agents.agent3_synthesis.config_loader import load_agent3_config  
 from agents.agent3_synthesis.styles import get_css
 
 # ── Agent 4 (ChatBot RAG) ────────────────────────────────────────────────────
@@ -737,6 +738,13 @@ def main():
         gen_pptx = st.button(T("btn_pptx",lang), use_container_width=True, key="btn_pptx")
         st.markdown("</div>", unsafe_allow_html=True)
 
+        # ── Boutons Rapports avancés ─────────────────────────────────────
+        st.markdown(f'<div class="sb-sec" style="margin-top:14px">{T("sec_advanced",lang)}</div>', unsafe_allow_html=True)
+        
+        # On capture le clic (True/False)
+        gen_summary_btn  = st.button(T("btn_summary_label", lang), use_container_width=True, key="btn_summary")
+        gen_regional_btn = st.button(T("btn_regional_label", lang), use_container_width=True, key="btn_regional")
+
     # ════════════════════════════════════════════════════════════════════════
     # DONNÉES
     # ════════════════════════════════════════════════════════════════════════
@@ -802,6 +810,68 @@ def main():
                     st.success(T("pptx_ready",lang))
             except Exception as e:
                 st.sidebar.error(f"Erreur PPTX : {e}")
+    
+    # ════════════════════════════════════════════════════════════════════════
+    # GÉNÉRATION RAPPORTS AVANCÉS 
+    # ════════════════════════════════════════════════════════════════════════
+    
+    # ── Résumé Exécutif ─────────────────────────────────────────────────────
+    if gen_summary_btn:
+        with st.spinner("Génération du résumé exécutif..."):
+            try:
+                from agents.agent3_synthesis.synthesis_engine import SynthesisEngine
+                from agents.agent3_synthesis.config_loader import load_agent3_config
+
+                config = load_agent3_config()
+                engine = SynthesisEngine(config)
+                
+                summary_path = engine.generate_executive_summary(
+                    df=df, language=el, include_narrative=False,
+                    filename=f"exec_summary_{el}_{datetime.now().strftime('%Y%m%d')}"
+                )
+                
+                if summary_path and summary_path.exists():
+                    st.sidebar.download_button(
+                        "📥 Télécharger", data=summary_path.read_bytes(),
+                        file_name=summary_path.name, mime="application/pdf",
+                        use_container_width=True, key=f"dl_sum_{datetime.now().timestamp()}"
+                    )
+                    st.sidebar.success("✅ Résumé prêt !")
+                else:
+                    st.sidebar.warning("⚠️ Résumé non généré")
+            except Exception as e:
+                st.sidebar.error(f"❌ Erreur résumé : {e}")
+
+    # ── Fiches Régionales ───────────────────────────────────────────────────
+    if gen_regional_btn:
+        with st.spinner("Génération des fiches régionales..."):
+            try:
+                from agents.agent3_synthesis.synthesis_engine import SynthesisEngine
+                from agents.agent3_synthesis.config_loader import load_agent3_config
+                import zipfile
+                from io import BytesIO
+
+                config = load_agent3_config()
+                engine = SynthesisEngine(config)
+                regional_paths = engine.generate_regional_profiles(df=df, language=el)
+                
+                if regional_paths:
+                    zip_buffer = BytesIO()
+                    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+                        for p in regional_paths:
+                            if p.exists(): zf.write(p, arcname=p.name)
+                    
+                    st.sidebar.download_button(
+                        "📥 Télécharger (ZIP)", data=zip_buffer.getvalue(),
+                        file_name=f"fiches_regionales_{el}_{datetime.now().strftime('%Y%m%d')}.zip",
+                        mime="application/zip", use_container_width=True,
+                        key=f"dl_reg_{datetime.now().timestamp()}"
+                    )
+                    st.sidebar.success(f"✅ {len(regional_paths)} fiches prêtes !")
+                else:
+                    st.sidebar.warning("⚠️ Aucune fiche générée")
+            except Exception as e:
+                st.sidebar.error(f"❌ Erreur fiches : {e}")
 
     # ════════════════════════════════════════════════════════════════════════
     # KPIs

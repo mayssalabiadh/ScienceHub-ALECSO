@@ -1,0 +1,1158 @@
+{
+  "timestamp": "2026-05-13T17:59:41.103345",
+  "evaluation_mode": "type_presence_detection_with_fallback",
+  "global_metrics": {
+    "total_articles": 100,
+    "detected": 75,
+    "precision": 0.75,
+    "recall": 0.75,
+    "f1": 0.75
+  },
+  "per_type_metrics": {
+    "DATASET": {
+      "detected": 3,
+      "total": 12,
+      "recall": 0.25,
+      "support": 12,
+      "example_success_ids": [
+        74146,
+        75801,
+        73129
+      ]
+    },
+    "GPE": {
+      "detected": 12,
+      "total": 13,
+      "recall": 0.9230769230769231,
+      "support": 13,
+      "example_success_ids": [
+        83292,
+        80939,
+        72687,
+        81077,
+        78958
+      ]
+    },
+    "MODEL": {
+      "detected": 55,
+      "total": 68,
+      "recall": 0.8088235294117647,
+      "support": 68,
+      "example_success_ids": [
+        74717,
+        85130,
+        84774,
+        74306,
+        74369
+      ]
+    },
+    "ORG": {
+      "detected": 3,
+      "total": 3,
+      "recall": 1.0,
+      "support": 3,
+      "example_success_ids": [
+        77471,
+        83946,
+        78033
+      ]
+    },
+    "PERSON": {
+      "detected": 2,
+      "total": 4,
+      "recall": 0.5,
+      "support": 4,
+      "example_success_ids": [
+        87974,
+        79799
+      ]
+    }
+  },
+  "article_results": [
+    {
+      "article_id": 75205,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 74717,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "ORG",
+        "GPE",
+        "PERSON",
+        "MODEL",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 85130,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 83292,
+      "expected_type": "GPE",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE"
+      ]
+    },
+    {
+      "article_id": 87974,
+      "expected_type": "PERSON",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 82573,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 84774,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 80939,
+      "expected_type": "GPE",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE"
+      ]
+    },
+    {
+      "article_id": 82509,
+      "expected_type": "PERSON",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 74146,
+      "expected_type": "DATASET",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "ORG",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 74306,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 74369,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 71575,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 77661,
+      "expected_type": "PERSON",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 72687,
+      "expected_type": "GPE",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 71334,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 81077,
+      "expected_type": "GPE",
+      "detected": true,
+      "predicted_types": [
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 78958,
+      "expected_type": "GPE",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 98653,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 80031,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 74786,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "ORG",
+        "GPE",
+        "PERSON",
+        "MODEL",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 75801,
+      "expected_type": "DATASET",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 88472,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 87531,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 83309,
+      "expected_type": "GPE",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 82318,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 81130,
+      "expected_type": "GPE",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 101230,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 79621,
+      "expected_type": "GPE",
+      "detected": true,
+      "predicted_types": [
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 75352,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 69197,
+      "expected_type": "GPE",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 83091,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 76879,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 83316,
+      "expected_type": "GPE",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 73129,
+      "expected_type": "DATASET",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "ORG",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 77471,
+      "expected_type": "ORG",
+      "detected": true,
+      "predicted_types": [
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 75264,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 71301,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 104399,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 87365,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 87495,
+      "expected_type": "GPE",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 100717,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 74217,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 83946,
+      "expected_type": "ORG",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 94145,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 79799,
+      "expected_type": "PERSON",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE"
+      ]
+    },
+    {
+      "article_id": 74731,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 72696,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 86329,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "ORG",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 89999,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 69816,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 80192,
+      "expected_type": "GPE",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 105232,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 104475,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 78033,
+      "expected_type": "ORG",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "ORG",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 75173,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "ORG",
+        "GPE",
+        "PERSON",
+        "MODEL",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 79434,
+      "expected_type": "GPE",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 69795,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": [
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 69548,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 86593,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 72959,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 87021,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 77846,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 90537,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 69765,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 88624,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 88607,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 74075,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "ORG",
+        "GPE",
+        "PERSON",
+        "MODEL",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 71813,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 96983,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": [
+        "GPE"
+      ]
+    },
+    {
+      "article_id": 82253,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 69933,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 86887,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 70954,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 104435,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 75995,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "ORG",
+        "GPE",
+        "PERSON",
+        "MODEL",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 81880,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": [
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 87810,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 85903,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE"
+      ]
+    },
+    {
+      "article_id": 77892,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 74145,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 72889,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 80903,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE"
+      ]
+    },
+    {
+      "article_id": 73682,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 80020,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 70902,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 99292,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 88048,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 87512,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 71052,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 79907,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": [
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 74665,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 75375,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "ORG",
+        "GPE",
+        "PERSON",
+        "MODEL",
+        "DATASET"
+      ]
+    },
+    {
+      "article_id": 78497,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 69474,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 84041,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 83319,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 105653,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 86436,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 88379,
+      "expected_type": "MODEL",
+      "detected": true,
+      "predicted_types": [
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    }
+  ],
+  "errors_sample": [
+    {
+      "article_id": 75205,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 82573,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 82509,
+      "expected_type": "PERSON",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 77661,
+      "expected_type": "PERSON",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 80031,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 88472,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 87531,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 69197,
+      "expected_type": "GPE",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 76879,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "MODEL"
+      ]
+    },
+    {
+      "article_id": 89999,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 105232,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 69795,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": [
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 69548,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 72959,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "GPE",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 90537,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 88624,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 88607,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": []
+    },
+    {
+      "article_id": 96983,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": [
+        "GPE"
+      ]
+    },
+    {
+      "article_id": 69933,
+      "expected_type": "DATASET",
+      "detected": false,
+      "predicted_types": [
+        "PERSON",
+        "MODEL",
+        "ORG"
+      ]
+    },
+    {
+      "article_id": 81880,
+      "expected_type": "MODEL",
+      "detected": false,
+      "predicted_types": [
+        "ORG"
+      ]
+    }
+  ]
+}

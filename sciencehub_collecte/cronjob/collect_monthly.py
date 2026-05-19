@@ -124,15 +124,15 @@ def run_collection(from_date: str, cfg: dict, dry_run: bool = False) -> dict:
     db = Database()
 
     collectors_config = [
-        # (OpenAlexCollector("sciences", db),        from_date, limits["openalex_sciences"],  "openalex_sciences"),
+        (OpenAlexCollector("sciences", db),        from_date, limits["openalex_sciences"],  "openalex_sciences"),
         (ArxivCollector(db),                       from_date, limits["arxiv"],              "arxiv"),
         (ACLCollector("sciences", db),             from_date, limits["acl_sciences"],       "acl_sciences"),
         (SemanticScholarCollector("sciences", db), from_date, limits["semantic_scholar"],   "semantic_scholar"),
         (EricCollector(db),                        from_date, limits["eric"],               "eric"),
-        # (OpenAlexCollector("education", db),       from_date, limits["openalex_education"], "openalex_education"),
+        (OpenAlexCollector("education", db),       from_date, limits["openalex_education"], "openalex_education"),
         (ACLCollector("education", db),            from_date, limits["acl_education"],      "acl_education"),
-        # (OpenAlexCollector("culture", db),         from_date, limits["openalex_culture"],   "openalex_culture"),
-        # (ZenodoCollector(db),                      from_date, limits["zenodo"],             "zenodo"),
+        (OpenAlexCollector("culture", db),         from_date, limits["openalex_culture"],   "openalex_culture"),
+        (ZenodoCollector(db),                      from_date, limits["zenodo"],             "zenodo"),
     ]
 
     rapport     = {}
@@ -458,20 +458,20 @@ def main():
         save_rapport(rapport, cfg)
         return
 
-    # ── 2. PDFs ───────────────────────────────────────────────────────
+    # # ── 2. PDFs ───────────────────────────────────────────────────────
     # run_pdf_download(cfg)
 
-    # ── 3. Nettoyage ──────────────────────────────────────────────────
-    run_cleaning(cfg, window_hours)
+    # # ── 3. Nettoyage ──────────────────────────────────────────────────
+    # run_cleaning(cfg, window_hours)
 
-    # ── 4. Enrichissement ─────────────────────────────────────────────
-    run_enrichment(cfg, window_hours)
+    # # ── 4. Enrichissement ─────────────────────────────────────────────
+    # run_enrichment(cfg, window_hours)
 
-    # ── 5. Correction qualité ─────────────────────────────────────────
-    run_fix_quality(cfg, window_hours)
+    # # ── 5. Correction qualité ─────────────────────────────────────────
+    # run_fix_quality(cfg, window_hours)
 
-    # ── 6. Recalcul scores ────────────────────────────────────────────
-    run_recalculate_scores(cfg, window_hours)
+    # # ── 6. Recalcul scores ────────────────────────────────────────────
+    # run_recalculate_scores(cfg, window_hours)
 
     # ── 7. Agents IA sur les IDs frais ────────────────────────────────
     

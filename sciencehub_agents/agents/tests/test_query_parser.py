@@ -10,9 +10,20 @@ Couvre :
 
 Aucune dépendance DB — tests 100% isolés.
 """
+# ══════════════════════════════════════════════════════════════════════════════
+# GESTION DU PYTHON PATH 
+# ══════════════════════════════════════════════════════════════════════════════
+from pathlib import Path
+import sys
+
+
+CURRENT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = CURRENT_DIR.parent.parent  # Remonte à sciencehub_agents/
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+    
 import pytest
 from agents.agent4_chatbot.query_parser import QueryParser
-
 
 @pytest.fixture
 def parser():

@@ -272,7 +272,8 @@ class TestRunAll:
     def test_run_all_continues_after_module_failure(self, agent2_config):
         engine = self._engine_with_data(agent2_config)
 
-        def mock_run_module(name):
+        def mock_run_module(name, **kwargs):
+            # run_all() passe article_ids= et since_date= en kwargs
             if name == "descriptive":
                 raise RuntimeError("Simulated failure")
             return {"module": name, "duration_s": 0.1, "timestamp": "2026"}
@@ -287,8 +288,8 @@ class TestRunAll:
         engine = self._engine_with_data(agent2_config)
 
         with patch.object(engine, "run_module",
-                          side_effect=lambda n: {"module": n, "duration_s": 0.01,
-                                                 "timestamp": "2026"}):
+                          side_effect=lambda n, **kw: {"module": n, "duration_s": 0.01,
+                                                       "timestamp": "2026"}):
             rapport = engine.run_all()
 
         assert "total_duration_s" in rapport
@@ -298,8 +299,8 @@ class TestRunAll:
         engine = self._engine_with_data(agent2_config)
 
         with patch.object(engine, "run_module",
-                          side_effect=lambda n: {"module": n, "duration_s": 0.01,
-                                                 "timestamp": "2026"}):
+                          side_effect=lambda n, **kw: {"module": n, "duration_s": 0.01,
+                                                       "timestamp": "2026"}):
             engine.run_all()
 
         json_files = list(Path(agent2_config["outputs"]["stats_dir"]).glob("global*.json"))

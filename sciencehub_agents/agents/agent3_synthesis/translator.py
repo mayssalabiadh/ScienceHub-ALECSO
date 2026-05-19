@@ -48,6 +48,23 @@ TR: Dict[str, Dict[str, str]] = {
         "en": "❌ Cannot connect to database. Check PostgreSQL and environment variables.",
         "ar": "❌ تعذّر الاتصال بقاعدة البيانات. تحقق من PostgreSQL ومتغيرات البيئة.",
     },
+    # Agent 3 — Boutons avancés
+    "sec_advanced": {
+        "fr": "🎯 Rapports avancés",
+        "en": "🎯 Advanced Reports", 
+        "ar": "🎯 تقارير متقدمة"
+    },
+    # traduire les labels des boutons :
+    "btn_summary_label": {
+        "fr": "📄 Résumé exécutif",
+        "en": "📄 Executive Summary",
+        "ar": "📄 ملخص تنفيذي"
+    },
+    "btn_regional_label": {
+        "fr": "🌍 Fiches régionales", 
+        "en": "🌍 Regional Profiles",
+        "ar": "🌍 ملفات إقليمية"
+    },
     # ── Sidebar / Filtres ───────────────────────────────────────────────
     "sec_filters": {"fr": "Filtres", "en": "Filters", "ar": "المرشحات"},
     "period": {"fr": "Période", "en": "Period", "ar": "الفترة"},

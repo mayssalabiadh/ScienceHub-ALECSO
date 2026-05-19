@@ -1,0 +1,113 @@
+=== BRUIT HTML ===
+
+
+BRUT: Coded corpus of 109,165 Arabic YouTube comments from the AJ+ Arabic series 
+"What Did They Say in Hebrew?" ... Comments are classified against four frameworks: &bull;
+
+BRUT: This paper investigates the optimization of propaganda technique detection in Arabic text, 
+including tweets \& news paragraphs, from ArAIEval shared task 1... Experimental results show relying
+
+
+
+BRUT: This presentation is about the development of a semantic data model for the analysis of prehistoric human footprints found in caves. The initial data set consisted of metadata from 156 human footprints discovered in a cave in France. The primary goal is to prepare the research data documented in Exc
+PROPRE: This presentation is about the development of a semantic data model for the analysis of prehistoric human footprints found in caves. The initial data set consisted of metadata from 156 human footprints discovered in a cave in France. The primary goal is to prepare the research data documented in Exc
+
+BRUT: Arabic language learning in Sukahideng Islamic boarding school experiences several obstacles, such as students feeling bored and tired to learn to speak Arabic because teachers tend to dominate learning activities in the classroom compared to students. Thus, the application of a model that improves 
+PROPRE: Arabic language learning in Sukahideng Islamic boarding school experiences several obstacles, such as students feeling bored and tired to learn to speak Arabic because teachers tend to dominate learning activities in the classroom compared to students. Thus, the application of a model that improves 
+
+BRUT: Description / Abstract This package presents a comprehensive analysis of the Torah (Pentateuch) as a regulated information system, demonstrating that the text operates through independent, statistically measurable structural layers — from the morphology of individual letters to the architecture of t
+PROPRE: Description / Abstract This package presents a comprehensive analysis of the Torah (Pentateuch) as a regulated information system, demonstrating that the text operates through independent, statistically measurable structural layers — from the morphology of individual letters to the architecture of t
+
+
+PROPRE: Coded corpus of 109,165 Arabic YouTube comments from the AJ+ Arabic series 
+"What Did They Say in Hebrew?" ... Comments are classified against four frameworks: 
+
+BRUT: This paper investigates the optimization of propaganda technique detection in Arabic text, including tweets \& news paragraphs, from ArAIEval shared task 1. Our approach involves fine-tuning the AraBERT v2 model with a neural network classifier for sequence tagging. Experimental results show relying
+PROPRE: This paper investigates the optimization of propaganda technique detection in Arabic text, including tweets \& news paragraphs, from ArAIEval shared task 1. Our approach involves fine-tuning the AraBERT v2 model with a neural network classifier for sequence tagging. Experimental results show relying
+
+BRUT: With the increasing amount of evidence linking certain disorders of the human body to a disturbed gut microbiota, there is a growing interest for compounds that positively influence its composition and activity through diet. Besides the consumption of probiotics to stimulate favorable bacterial comm
+PROPRE: With the increasing amount of evidence linking certain disorders of the human body to a disturbed gut microbiota, there is a growing interest for compounds that positively influence its composition and activity through diet. Besides the consumption of probiotics to stimulate favorable bacterial comm
+
+BRUT: Dataset Information Current Version: v1 (changelog at end of repository Contacts: Daniel J. Ford (d.ford@exeter.ac.uk) and Aliz&eacute;e Roobaert (alizee.roobaert@vliz.be) The Surface Ocean CO2 Mapping Intercomparison Project entered its second phase (SOCOMv2) with a range of expeirments which provi
+PROPRE: Dataset Information Current Version: v1 (changelog at end of repository Contacts: Daniel J. Ford (d.ford@exeter.ac.uk) and Aliz e Roobaert (alizee.roobaert@vliz.be) The Surface Ocean CO2 Mapping Intercomparison Project entered its second phase (SOCOMv2) with a range of expeirments which provides a c
+
+BRUT: ZENODO DEPOSIT PACKET EA-SEI-THREECOMPRESSIONS v3.1 THE THREE COMPRESSIONS: Lossy, Predatory, and Witness — A Semiotic Thermodynamics DOI 10.5281/zenodo.19053469 [PENDING] TITLE THE THREE COMPRESSIONS: Lossy, Predatory, and Witness — A Semiotic Thermodynamics TYPE Publication / Working Paper AUTHORS
+PROPRE: ZENODO DEPOSIT PACKET EA-SEI-THREECOMPRESSIONS v3.1 THE THREE COMPRESSIONS: Lossy, Predatory, and Witness — A Semiotic Thermodynamics DOI 10.5281/zenodo.19053469 [PENDING] TITLE THE THREE COMPRESSIONS: Lossy, Predatory, and Witness — A Semiotic Thermodynamics TYPE Publication / Working Paper AUTHORS
+
+BRUT: This system presents a Traffic Violation Detection System designed to automatically identify common road rule violations using image and video processing techniques. The system analyses traffic footage to detect vehicles, track their movement, and observe their behavior at key points such as junctio
+PROPRE: This system presents a Traffic Violation Detection System designed to automatically identify common road rule violations using image and video processing techniques. The system analyses traffic footage to detect vehicles, track their movement, and observe their behavior at key points such as junctio
+
+BRUT: Facial attribute recognition has emerged as a significant domain within computer vision, concentrating on the identification of observable human facial characteristics such as age, gender, expressions, and the presence of accessories. Unlike conventional face recognition systems that are designed to
+PROPRE: Facial attribute recognition has emerged as a significant domain within computer vision, concentrating on the identification of observable human facial characteristics such as age, gender, expressions, and the presence of accessories. Unlike conventional face recognition systems that are designed to
+
+
+=== AUTEURS HETEROGENES ===
+
+OpenAlex : Milan Obradović | Emina Sudar-Milovanović | Sanja Šoškić | Magbubah Essack | Swati Arya
+SemanticScholar : I. Neguț | A. Vișan
+Zenodo : Shefali Aggarwal | Dr. Karthik Kovuri
+OpenAlex : José‐Luis Gálvez‐Martos | David Styles | Harald Schoenberger | Barbara Zeschmar-Lahl
+OpenAlex : Fouzi Harrag | Chaima Mahdadi | Amina Nourhane Ziad
+OpenAlex : Ilona M. Otto | Jonathan F. Donges | Roger Cremades | Avit Kumar Bhowmik | Richard J. Hewitt
+OpenAlex : Hafilah Abd Satar | Nik Mohd Rahimi Nik Yusoff
+
+
+=== DOUBLONS ARXIV ===
+
+2604.24622
+ - CF-VLA: Efficient Coarse-to-Fine Action Generation for Vision-Language-Action Policies
+ - CF-VLA: Efficient Coarse-to-Fine Action Generation for Vision-Language-Action Policies
+
+2604.25602
+ - OxyGent: Making Multi-Agent Systems Modular, Observable, and Evolvable via Oxy Abstraction
+ - OxyGent: Making Multi-Agent Systems Modular, Observable, and Evolvable via Oxy Abstraction
+
+2604.25530
+ - The Surprising Effectiveness of Canonical Knowledge Distillation for Semantic Segmentation
+ - The Surprising Effectiveness of Canonical Knowledge Distillation for Semantic Segmentation
+
+2604.25313
+ - Faithfulness-QA: A Counterfactual Entity Substitution Dataset for Training Context-Faithful RAG Models
+ - Faithfulness-QA: A Counterfactual Entity Substitution Dataset for Training Context-Faithful RAG Models
+
+2604.25326
+ - AHASD: Asynchronous Heterogeneous Architecture for LLM Adaptive Drafting Speculative Decoding on Mobile Devices
+ - AHASD: Asynchronous Heterogeneous Architecture for LLM Adaptive Drafting Speculative Decoding on Mobile Devices
+
+
+=== MULTILINGUE ===
+
+TITRE: THE USE OF PHONEMES IN SYNTAX IN TEACHING ARABIC AS A SECOND LANGUAGE/ توظيف الفونيمات فوق التركيبية في تعليم العربية لغة ثانية
+ABSTRACT: <p>The study deals with the phonemes on syntax and their employment in the teaching of Arabic to non-Arabic speakers. 
+The study aims at explaining how these phonemes are used in the teaching of Arabic
+
+TITRE: <b>معالجة اللغة العربية في تطبيقات الذكاء الاصطناعي التحديات اللغوية والحلول المقترحة </b>
+<b>Arabic Language Processing in Artificial Intelligence Applications Linguistic Challenges and Proposed Solution</b><b> </b>
+ABSTRACT: Despite significant advancements in artificial intelligence models and the rapid development of related technologies, 
+Arabic remains an exceptionally complex challenge in computational processing due 
+
+TITRE: Exploring Academic Challenges In Arabic Linguistics Learning: Cognitive, Linguistic, And Pedagocical Perspectives In Indonesian Islamic Higher Education/ التحديات الأكاديمية في تعليم اللسانيات العربية: من منظور الجانب المعرفي واللغوي والتربوي في التعليم الجامعي الإسلامي بإندونيسيا
+ABSTRACT: Arabic linguistics is a core course in Arabic Language and Arabic Language Education programs at higher education institutions, and despite its crucial role as a theoretical foundation for linguistic 
+
+TITRE: &lt;b&gt;مستوى توظيف التعليم المدمج لدى معلمي اللغة العربية في تدريس الإملاء&lt;/b&gt; &lt;b&gt;في المرحلة الابتدائية&lt;/b&gt;
+ABSTRACT: يهدف البحث الحالي إلى التعرف على مستوى توظيف التعليم المدمج في تدريس الإملاء في المرحلة الابتدائية ، و قياس الفروق ذات الدلالة الإحصائية عند مستوى (0.05 ) في مستوى توظيف التعليم المدمج وفقاً لمتغير ال
+
+
+TITRE: The Arabic Manuscript: The Related Issues، the Reality and the Aspired-for in the Digitization Era
+ABSTRACT: The Islamic culture is drawn from the principles of our true and upright religion which are characterized by being comprehensive and universal. Hence، we are enjoined to protect and safeguard this her
+
+TITRE: <b>معالجة اللغة العربية في تطبيقات الذكاء الاصطناعي التحديات اللغوية والحلول المقترحة </b><b>Arabic Language Processing in Artificial Intelligence Applications Linguistic Challenges and Proposed Solution</b><b> </b>
+ABSTRACT: Despite significant advancements in artificial intelligence models and the rapid development of related technologies, Arabic remains an exceptionally complex challenge in computational processing due 
+
+TITRE: المساجد بين الماضي والحاضر نظرة مستدامة The Mosques between the past, the present and the future - sustainable vision
+ABSTRACT: تمثل البيئة الملهم الرئيسي للمعماري وهي التي تشکل الخطوط العريضة للفکر علي مر العصور ، فالبيئة لها الأثر في تشکيل أنماط معمارية مميزة ، ويتضح ذلک من خلال دراسة تصميم المساجد في بيئات متعددة عربيا وعال
+
+TITRE: E-Teaching Of Arabic To Non-Native Speakers In Pandemic/ تعليم اللغة العربية للناطقين بغيرها عن بعد وفي عصر انتشار الاؤبئة
+ABSTRACT: The article discusses modern media used during teaching Arabic to non-native speakers, especially e-learning which has become required in the new world, especially in the spread of infectious diseases
+
+TITRE: The Impact of Senses and Cognitive Perception on the Integration of Interior Architecture in Administrative Buildings" "أثر الحواس والإدراك المعرفي على تكامل العمارة الداخلية في المباني الإدارية
+ABSTRACT: This PhD dissertation investigates the role of senses and cognitive perception in achieving integrated interior architecture , with a specific focus on administrative buildings . The research argues t
+
+TITRE: Model Arabic Language Teaching for Islamic Senior High Schools/ نموذج إدارة تعليم اللغة العربية للمدارس الثانوية
+ABSTRACT: Management is the organizational process that involves planning, organizing, leadership and controlling. The objectives of this study were to describe the planning model, the instructional leadership 
+

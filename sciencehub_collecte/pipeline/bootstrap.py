@@ -18,7 +18,7 @@ from config.config_pipeline import LOGGING_CONFIG
 from database_postgresql import Database
 from collectors import (
     OpenAlexCollector, ArxivCollector, EricCollector,
-    SemanticScholarCollector, ZenodoCollector, ACLCollector
+    SemanticScholarCollector, ZenodoCollector, ACLCollector, BaseCollector
 )
 
 logging.config.dictConfig(LOGGING_CONFIG)
