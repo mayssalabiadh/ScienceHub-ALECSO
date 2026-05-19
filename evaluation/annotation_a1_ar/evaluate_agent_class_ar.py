@@ -1,7 +1,6 @@
 """
 ScienceHub ALECSO - Script d'évaluation Agent 1 + Classification Arabe
 Calcule : Precision, Recall, F1-score, Support pour NER et Classification
-→ Évaluation NER ajustée : mapping étendu + fallback keywords
 """
 
 import pandas as pd

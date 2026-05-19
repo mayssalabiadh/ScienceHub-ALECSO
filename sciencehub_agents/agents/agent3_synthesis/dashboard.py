@@ -21,8 +21,6 @@ from typing import Optional
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-# from sciencehub_agents.outputs.agent3.dashboard.dashboard import CONFIG_GEN, PDF_OUTPUT_DIR
-# ✅ APRÈS — constantes définies localement
 from pathlib import Path as _Path
 
 # Répertoires de sortie (chemins absolus, fonctionnent en local et Docker)

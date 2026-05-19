@@ -5,8 +5,12 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-# FIX: PROJECT_ROOT est le dossier parent de cronjob/ (sciencehub_collecte/)
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+# 🔧 AJOUT : PROJECT_PARENT = racine principale du projet (ScienceHub-ALECSO/)
+PROJECT_PARENT="$(cd "$PROJECT_ROOT/.." && pwd)"
+# 🔧 AJOUT : AGENTS_DIR pour les imports d'agents
+AGENTS_DIR="$PROJECT_PARENT/sciencehub_agents"
+
 LOG_DIR="$SCRIPT_DIR/logs"
 LOG_FILE="$LOG_DIR/cron_monthly.log"
 ROTATE_CONF="/etc/logrotate.d/sciencehub_collecte"
@@ -72,11 +76,11 @@ EOF
 fi
 
 # ── Ligne cron ────────────────────────────────────────────────────
-# FIX: PYTHONPATH pointe sur PROJECT_ROOT (sciencehub_collecte/)
-# pour que les imports (config/, collectors/, pipeline/) fonctionnent
+# 🔧 FIX : PYTHONPATH inclut PROJECT_PARENT, PROJECT_ROOT et AGENTS_DIR
+# pour que TOUS les imports fonctionnent (database/, config/, agents/)
 CRON_LINE="0 2 1 * * PATH=/usr/local/bin:/usr/bin:/bin && \
-PYTHONPATH=$PROJECT_ROOT && \
-LANG=fr_FR.UTF-8 && \
+PYTHONPATH=$PROJECT_PARENT:$PROJECT_ROOT:$AGENTS_DIR && \
+LANG=fr_FR.UTF-8 && LC_ALL=fr_FR.UTF-8 && \
 cd $SCRIPT_DIR && \
 $PYTHON collect_monthly.py >> $LOG_FILE 2>&1"
 
@@ -91,6 +95,8 @@ echo "📅 Exécution : 1er de chaque mois à 02:00"
 echo "🐍 Python    : $PYTHON"
 echo "📁 Script    : $SCRIPT_DIR/collect_monthly.py"
 echo "📁 Project   : $PROJECT_ROOT"
+echo "📁 Parent    : $PROJECT_PARENT"
+echo "📁 Agents    : $AGENTS_DIR"
 echo "📝 Logs      : $LOG_FILE"
 echo "🔄 Rotation  : $ROTATE_CONF"
 [[ -n "$NOTIFY_EMAIL" ]] && echo "📧 Alertes   : $NOTIFY_EMAIL"
@@ -127,5 +133,9 @@ crontab -l | grep "collect_monthly" || echo "❌ Cron job non trouvé !"
 echo ""
 echo "🧪 Test manuel du script (sans cron) :"
 echo "   cd $SCRIPT_DIR && $PYTHON collect_monthly.py --dry-run"
+echo ""
+echo "🔍 Test des imports critiques (hors cron) :"
+echo "   cd $PROJECT_ROOT && $PYTHON -c \"from pipeline.database_postgresql import Database; print('✓ Database OK')\""
+echo "   cd $PROJECT_ROOT && $PYTHON -c \"from collectors import OpenAlexCollector; print('✓ Collectors OK')\""
 echo ""
 echo "✅ Installation terminée !"

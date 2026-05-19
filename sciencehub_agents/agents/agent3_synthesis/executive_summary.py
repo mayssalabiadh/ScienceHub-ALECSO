@@ -486,7 +486,7 @@ class ExecutiveSummaryGenerator:
         # Générer stats + insights
         stats = generate_insights_templates(df, language)
         
-        # ✅ Plus d'appel API — narrative_text toujours vide
+        # narrative_text toujours vide
         narrative_text = ""
         
         # Réutilise PDFGenerator en mode executive
@@ -529,7 +529,7 @@ class ExecutiveSummaryGenerator:
         
         stats = generate_insights_templates(df, language)
         
-        # ✅ Plus d'appel API — narrative_text toujours vide
+        # narrative_text toujours vide
         narrative_text = ""
         
         gen = PDFGenerator(self.config, self.output_dir, self.t)

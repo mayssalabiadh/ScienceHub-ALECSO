@@ -200,7 +200,7 @@ def _make_ar_paragraph(text: str, style: ParagraphStyle, lang: str) -> Paragraph
       1. Split texte / balises HTML ReportLab
       2. Sur texte brut : reshape() + get_display() → ordre visuel RTL
       3. PAS de <para bidi="1"> : le texte est DÉJÀ en ordre visuel
-      4. Le style a alignment=TA_RIGHT
+      4. Le style a alignment=TA_RIGHT + wordWrap="RTL"
     
     Pour FR/EN : Paragraph standard.
     """
@@ -219,7 +219,7 @@ def _make_ar_paragraph(text: str, style: ParagraphStyle, lang: str) -> Paragraph
 
         for part in parts:
             if part.startswith("<"):
-                # Balises HTML → inchangées (<b>, <br/>, etc.)
+                # Balises HTML → inchangées (<b>, <br/>, <i>, etc.)
                 result_parts.append(part)
             elif part.strip():
                 # Texte arabe : reshape + get_display = ordre visuel final
@@ -229,7 +229,8 @@ def _make_ar_paragraph(text: str, style: ParagraphStyle, lang: str) -> Paragraph
                 result_parts.append(part)  # espaces
 
         final_text = "".join(result_parts)
-        # ✅ CORRECTION : PAS de <para bidi="1"> — le texte est déjà pré-traité !
+        
+        # ✅ CRITIQUE : PAS de <para bidi="1"> — le texte est déjà pré-traité !
         # ❌ <para bidi="1"> + get_display() = double traitement = texte cassé
 
     except ImportError as e:
@@ -305,6 +306,73 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "ar": "التحليل الموضوعي — جدول كامل",
     },
 }
+# Dictionnaires de base (régions/thématiques courantes)
+_REGION_BASE = {
+    "International": "دولي",
+    "Maghreb": "المغرب العربي",
+    "Mashreq": "المشرق",
+    "Gulf": "الخليج",
+    "Levant": "بلاد الشام",
+}
+
+_TOPIC_BASE = {
+    "General Research": "بحث عام",
+    "Named Entity Recognition": "التعرف على الكيانات المسماة",
+    "Large Language Models": "نماذج اللغة الكبيرة",
+    "Sentiment Analysis": "تحليل المشاعر",
+    "Machine Translation": "الترجمة الآلية",
+    "Question Answering": "الإجابة على الأسئلة",
+    "Dialect Processing": "معالجة اللهجات",
+    "Speech Recognition": "التعرف على الكلام",
+    "Educational Technology": "تكنولوجيا التعليم",
+    "Text Classification": "تصنيف النصوص",
+    "Information Extraction": "استخراج المعلومات",
+}
+
+# Cache dynamique (se remplit automatiquement)
+_region_cache = {}
+_topic_cache = {}
+
+
+def _translate_region(region: str, lang: str) -> str:
+    """Traduction dynamique de région avec cache."""
+    if lang != "ar":
+        return region  # Pas de traduction pour FR/EN
+    
+    # Vérifier cache
+    if region in _region_cache:
+        return _region_cache[region]
+    
+    # Vérifier dictionnaire de base
+    if region in _REGION_BASE:
+        translation = _REGION_BASE[region]
+        _region_cache[region] = translation
+        return translation
+    
+    # Fallback dynamique : garder le texte original mais l'ajouter au cache
+    # pour les prochaines occurrences
+    _region_cache[region] = region
+    return region
+
+
+def _translate_topic(topic: str, lang: str) -> str:
+    """Traduction dynamique de thématique avec cache."""
+    if lang != "ar":
+        return topic  # Pas de traduction pour FR/EN
+    
+    # Vérifier cache
+    if topic in _topic_cache:
+        return _topic_cache[topic]
+    
+    # Vérifier dictionnaire de base
+    if topic in _TOPIC_BASE:
+        translation = _TOPIC_BASE[topic]
+        _topic_cache[topic] = translation
+        return translation
+    
+    # Fallback : garder le texte original
+    _topic_cache[topic] = topic
+    return topic
 
 
 def _tx(key: str, lang: str) -> str:
@@ -386,28 +454,36 @@ class PDFGenerator:
         RL_DARK  = rl.HexColor(DARK)
         RL_GRAY  = rl.HexColor(GRAY_MID)
 
+        # ✅ FIX ARABE : wordWrap="RTL" aide ReportLab à gérer le rendu
+        extra_ar = {"wordWrap": "RTL"} if lang == "ar" else {}
+
         return {
             "section_title": ParagraphStyle(
                 "ST", fontSize=18, textColor=RL_GREEN,
                 fontName=fn_bold, spaceAfter=10, spaceBefore=14,
                 alignment=align_l_or_r,
+                **extra_ar,  # ← Ajouté
             ),
             "subsection_title": ParagraphStyle(
                 "SST", fontSize=14, textColor=RL_GMID,
                 fontName=fn_bold, spaceAfter=8, spaceBefore=12,
                 alignment=align_l_or_r,
+                **extra_ar,
             ),
             "body": ParagraphStyle(
                 "B", fontSize=11, leading=18, spaceAfter=10,
                 alignment=align, textColor=RL_DARK, fontName=fn,
+                **extra_ar,  # ← Critique pour l'arabe
             ),
             "cap": ParagraphStyle(
                 "C", fontSize=9, textColor=RL_GRAY,
                 alignment=align_c, spaceAfter=8, fontName=fn,
+                **extra_ar,
             ),
             "fig_cap": ParagraphStyle(
                 "FC", fontSize=9, textColor=RL_GRAY,
                 alignment=align_c, spaceAfter=12, leading=14, fontName=fn,
+                **extra_ar,
             ),
             "cover_org": ParagraphStyle(
                 "CO", fontSize=18, textColor=RL_GOLD,
@@ -501,30 +577,65 @@ class PDFGenerator:
         except Exception:
             n_sources = 0
 
+        # ✅ FIX : Créer des Paragraphs avec pré-traitement arabe pour CHAQUE cellule
+        def _kpi_cell(text, is_number=False):
+            """Crée une cellule KPI avec pré-traitement arabe si nécessaire."""
+            safe_text = _safe_str(text)
+            
+            # Pour l'arabe, pré-traiter le texte
+            if lang == "ar":
+                try:
+                    import arabic_reshaper
+                    from bidi.algorithm import get_display
+                    
+                    # Appliquer reshaper + bidi
+                    reshaped = arabic_reshaper.reshape(safe_text)
+                    processed_text = get_display(reshaped)
+                except Exception as e:
+                    logger.warning(f"⚠️ KPI cell bidi failed: {e}")
+                    processed_text = safe_text
+            else:
+                processed_text = safe_text
+            
+            # Style différent pour nombres vs texte
+            if is_number:
+                cell_style = ParagraphStyle(
+                    f"KPI_NUM_{lang}",
+                    fontName=fn_bold,
+                    fontSize=14,
+                    textColor=RL_GREEN,
+                    alignment=TA_CENTER,
+                )
+            else:
+                cell_style = ParagraphStyle(
+                    f"KPI_TXT_{lang}",
+                    fontName=fn_bold,
+                    fontSize=11,
+                    textColor=RL_DARK,
+                    alignment=TA_RIGHT if lang == "ar" else TA_LEFT,
+                )
+            
+            return Paragraph(processed_text, cell_style)
+
+        # ✅ Créer le tableau avec des Paragraphs pré-traités
         kpi_data = [
-            [self._tx("kpi_total",   lang), f"{total:,}",
-             self._tx("kpi_arabic",  lang), f"{arabic:,} ({pct_ar:.1f}%)"],
-            [self._tx("kpi_intl",    lang), f"{total - arabic:,}",
-             self._tx("lbl_cit_moy", lang), f"{avg_cit:,.0f}"],
-            [self._tx("lbl_cit_med", lang), f"{med_cit:,.0f}",
-             self._tx("kpi_zero",    lang), f"{zero_p:.0f}%"],
-            [self._tx("kpi_authors", lang), f"{avg_aut:.2f}",
-             self._tx("sources",     lang), f"{n_sources}"],
+            [_kpi_cell(self._tx("kpi_total", lang)), _kpi_cell(f"{total:,}", is_number=True),
+            _kpi_cell(self._tx("kpi_arabic", lang)), _kpi_cell(f"{arabic:,} ({pct_ar:.1f}%)", is_number=True)],
+            [_kpi_cell(self._tx("kpi_intl", lang)), _kpi_cell(f"{total - arabic:,}", is_number=True),
+            _kpi_cell(self._tx("lbl_cit_moy", lang)), _kpi_cell(f"{avg_cit:,.0f}", is_number=True)],
+            [_kpi_cell(self._tx("lbl_cit_med", lang)), _kpi_cell(f"{med_cit:,.0f}", is_number=True),
+            _kpi_cell(self._tx("kpi_zero", lang)), _kpi_cell(f"{zero_p:.0f}%", is_number=True)],
+            [_kpi_cell(self._tx("kpi_authors", lang)), _kpi_cell(f"{avg_aut:.2f}", is_number=True),
+            _kpi_cell(self._tx("sources", lang)), _kpi_cell(f"{n_sources}", is_number=True)],
         ]
 
         label_align = "RIGHT" if lang == "ar" else "LEFT"
         kt = Table(kpi_data, colWidths=[W*0.31, W*0.19, W*0.31, W*0.19])
         kt.setStyle(TableStyle([
             ("BACKGROUND",    (0, 0), (-1, -1), RL_LIGHT),
-            ("FONTNAME",      (0, 0), (0, -1),  fn_bold),
-            ("FONTNAME",      (2, 0), (2, -1),  fn_bold),
-            ("FONTNAME",      (1, 0), (1, -1),  fn_bold),
-            ("FONTNAME",      (3, 0), (3, -1),  fn_bold),
+            # ❌ Supprimer FONTNAME car on utilise déjà des Paragraphs
             ("TEXTCOLOR",     (1, 0), (1, -1),  RL_GREEN),
             ("TEXTCOLOR",     (3, 0), (3, -1),  RL_GREEN),
-            ("FONTSIZE",      (1, 0), (1, -1),  18),
-            ("FONTSIZE",      (3, 0), (3, -1),  18),
-            ("FONTSIZE",      (0, 0), (-1, -1), 11),
             ("GRID",          (0, 0), (-1, -1), 0.5, rl.HexColor("#cccccc")),
             ("TOPPADDING",    (0, 0), (-1, -1), 14),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 14),
@@ -684,9 +795,9 @@ class PDFGenerator:
 
         hdrs = [self._tx(k, lang) for k in
                 ["lbl_region", "lbl_total", "lbl_pct", "lbl_cit_moy", "lbl_cit_med"]]
-        rows = [[_safe_str(r.region),
-                 f"{int(r.total):,}", f"{r.pct:.1f}%",
-                 f"{r.avg_cit:,.0f}", f"{r.med_cit:,.0f}"]
+        rows = [[_translate_region(_safe_str(r.region), lang),
+                f"{int(r.total):,}", f"{r.pct:.1f}%",
+                f"{r.avg_cit:,.0f}", f"{r.med_cit:,.0f}"]
                 for _, r in by_reg.iterrows()]
 
         col_widths = [W*0.30, W*0.16, W*0.18, W*0.18, W*0.18]
@@ -744,12 +855,12 @@ class PDFGenerator:
 
         hdrs = [self._tx(k, lang) for k in ["lbl_topic", "lbl_total", "lbl_pct", "lbl_cit_moy"]]
         rows = [
-            [_safe_str(r.primary_topic),
-             f"{int(r.total):,}",
-             f"{r.pct:.1f}%",
-             f"{r.avg_cit:,.0f}"]
-            for _, r in by_top.iterrows()
-        ]
+                [_translate_topic(_safe_str(r.primary_topic), lang),
+                f"{int(r.total):,}",
+                f"{r.pct:.1f}%",
+                f"{r.avg_cit:,.0f}"]
+                for _, r in by_top.iterrows()
+            ]
 
         col_widths = [W * 0.46, W * 0.18, W * 0.18, W * 0.18]
         story.append(self._data_table(hdrs, rows, W, lang, colors, col_widths=col_widths))
@@ -984,27 +1095,85 @@ class PDFGenerator:
         RL_GREEN, _, _, RL_DARK, _, RL_LIGHT, RL_WHITE = colors
         fn      = self._font(lang)
         fn_bold = self._font_bold(lang)
+        
+        # ✅ Alignement dynamique selon langue
         cell_halign = TA_RIGHT if lang == "ar" else TA_LEFT
 
-        # ❌ wordWrap="RTL" n'est pas fiable dans ReportLab — on l'enlève
+        # ✅ Styles SANS wordWrap (on gère bidi manuellement)
         hdr_sty = ParagraphStyle(
-            f"TH_{lang}", fontName=fn_bold, fontSize=10,
-            textColor=rl.white, alignment=TA_CENTER,
-            leading=14,  # pas de wordWrap explicite
+            f"TH_{lang}", 
+            fontName=fn_bold, 
+            fontSize=10,
+            textColor=rl.white, 
+            alignment=TA_CENTER,
+            leading=14,
+            # ❌ PAS de wordWrap="RTL" — on gère manuellement
         )
         cell_sty = ParagraphStyle(
-            f"TD_{lang}", fontName=fn, fontSize=10,
-            textColor=rl.HexColor(DARK), alignment=cell_halign,
+            f"TD_{lang}", 
+            fontName=fn, 
+            fontSize=10,
+            textColor=rl.HexColor(DARK), 
+            alignment=cell_halign,  # ← Alignement dynamique
             leading=14,
+            # ❌ PAS de wordWrap="RTL"
         )
 
-        def _cell(text, is_header=False):
-            return _make_ar_paragraph(
-                _safe_str(text),
-                hdr_sty if is_header else cell_sty,
-                lang,
-            )
+        def _preprocess_arabic_text(text: str) -> str:
+            """
+            Pré-traite le texte arabe pour ReportLab.
+            Applique arabic_reshaper + bidi pour affichage correct.
+            """
+            if lang != "ar" or not text:
+                return _safe_str(text)
+            
+            try:
+                import arabic_reshaper
+                from bidi.algorithm import get_display
+                
+                # Split pour préserver les balises HTML
+                parts = re.split(r'(<[^>]+>)', text)
+                result_parts = []
+                
+                for part in parts:
+                    if part.startswith("<"):
+                        # Balises HTML → inchangées
+                        result_parts.append(part)
+                    elif part.strip():
+                        # Texte arabe : reshape + bidi = ordre visuel correct
+                        reshaped = arabic_reshaper.reshape(part)
+                        result_parts.append(get_display(reshaped))
+                    else:
+                        result_parts.append(part)  # espaces
+                
+                return "".join(result_parts)
+                
+            except ImportError:
+                logger.error("❌ pip install arabic-reshaper python-bidi")
+                return _safe_str(text)
+            except Exception as e:
+                logger.warning(f"⚠️ Arabic preprocessing failed: {e}")
+                return _safe_str(text)
 
+        def _cell(text, is_header=False):
+            """Crée une cellule de tableau avec pré-traitement arabe."""
+            safe_text = _safe_str(text)
+            
+            # ✅ Pré-traiter le texte arabe AVANT Paragraph
+            if lang == "ar":
+                processed_text = _preprocess_arabic_text(safe_text)
+            else:
+                processed_text = safe_text
+            
+            # Créer Paragraph avec le texte pré-traité
+            style = hdr_sty if is_header else cell_sty
+            try:
+                return Paragraph(processed_text, style)
+            except Exception as e:
+                logger.error(f"❌ Table cell failed: {e}")
+                return Paragraph(safe_text, style)
+
+        # Construire les données du tableau
         table_data = (
             [[_cell(h, is_header=True) for h in hdrs]] +
             [[_cell(v) for v in row] for row in rows]

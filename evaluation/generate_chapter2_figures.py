@@ -13,8 +13,8 @@ Usage :
 Prérequis :
     pip install psycopg2-binary python-dotenv matplotlib seaborn numpy pandas
 
-Les figures sont sauvegardées dans le dossier ./images/ (créé si absent).
-Modifie OUTPUT_DIR si ton dossier images/ est ailleurs.
+Les figures sont sauvegardées dans le dossier ./eda_images/ (créé si absent).
+Modifie OUTPUT_DIR si ton dossier eda_images/ est ailleurs.
 """
 
 import os
@@ -48,7 +48,7 @@ load_dotenv()
 # ─────────────────────────────────────────────────────────────────────
 # CONFIG — adapte si besoin
 # ─────────────────────────────────────────────────────────────────────
-OUTPUT_DIR = Path("images")          # dossier de sortie des figures
+OUTPUT_DIR = Path("eda_images")          # dossier de sortie des figures
 DPI        = 300                     # résolution export (300 = qualité rapport)
 FIG_FORMAT = "png"
 
